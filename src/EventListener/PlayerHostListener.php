@@ -125,6 +125,9 @@ final class PlayerHostListener
         $headers->set('Strict-Transport-Security', self::HSTS);
 
         $headers->set('Referrer-Policy', 'no-referrer');
+
+        // Beschleuniger wie PageSpeed benennen Dateien sonst um, offline fehlen sie dann im Speicher.
+        $headers->addCacheControlDirective('no-transform');
     }
 
     private static function plain(int $status): Response

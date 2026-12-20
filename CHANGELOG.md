@@ -10,4 +10,5 @@ Erste Fassung für Contao 5.7 LTS und 6.x:
 - Player ausschließlich auf einer eigenen Subdomain (System → Einstellungen), nur über https, mit eigener CSP
 - Zugriffsschutz über Element, Artikel und Seite, befristete signierte URLs
 - Offline-Betrieb per Service Worker, Fortschritt in sessionStorage oder localStorage
+- Player-Antworten mit `no-transform`, damit Beschleuniger wie PageSpeed keine Dateien umbenennen
 - Getestet mit Contao 5.7.19 und 6.0.9 in Chrome, Firefox und Safari (WebKit)

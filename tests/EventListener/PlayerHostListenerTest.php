@@ -115,6 +115,25 @@ final class PlayerHostListenerTest extends TestCase
         }
     }
 
+    public function testForbidsRewritingPlayerFilesOnly(): void
+    {
+        $listener = new PlayerHostListener($this->embedHost('h5p.example.org'));
+
+        foreach ([
+            ['https://h5p.example.org/_h5p/files/libraries/H5P.Image-1.1/image.js', 'contao_h5p_files', true],
+            ['https://www.example.org/', 'tl_page.1', false],
+        ] as [$url, $route, $expected]) {
+            $request = Request::create($url);
+            $request->attributes->set('_route', $route);
+            $response = new Response('', 200, ['Cache-Control' => 'public, max-age=31536000, immutable']);
+            $listener->onResponse(new ResponseEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $response));
+
+            $this->assertSame($expected, $response->headers->hasCacheControlDirective('no-transform'));
+            $this->assertSame('31536000', $response->headers->getCacheControlDirective('max-age'));
+            $this->assertTrue($response->headers->hasCacheControlDirective('public'));
+        }
+    }
+
     public function testErrorsOnSubdomainWithoutContaoErrorPage(): void
     {
         $request = Request::create('https://h5p.example.org/gibt-es-nicht');
