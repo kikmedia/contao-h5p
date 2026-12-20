@@ -19,7 +19,7 @@ final class PlayerAccess
     }
 
     /**
-     * @return array{element: array<string, mixed>, contentId: int, restricted: bool}
+     * @return array{element: array<string, mixed>, contentId: int, restricted: bool, offline: bool}
      */
     public function check(Request $request, int $elementId): array
     {
@@ -46,6 +46,11 @@ final class PlayerAccess
             throw new NotFoundHttpException();
         }
 
-        return ['element' => $context['element'], 'contentId' => $contentId, 'restricted' => $urlRestricted || $context['restricted']];
+        return [
+            'element' => $context['element'],
+            'contentId' => $contentId,
+            'restricted' => $urlRestricted || $context['restricted'],
+            'offline' => $this->signer->isOfflineAllowed($request),
+        ];
     }
 }

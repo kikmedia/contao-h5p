@@ -65,6 +65,21 @@ final class ContentAccessTokenTest extends TestCase
         $this->assertLessThanOrEqual(time() + 3600, $cookie->getExpiresTime());
     }
 
+    public function testOfflinePermissionIsSigned(): void
+    {
+        $token = new ContentAccessToken('secret', 14400);
+        $restricted = (string) $token->cookie(7, '/', true)->getValue();
+        $offline = (string) $token->cookie(7, '/', true, true)->getValue();
+
+        $this->assertTrue($token->allowsOffline(self::request($offline), 7));
+        $this->assertTrue($token->isValid(self::request($offline), 7, false));
+        $this->assertFalse($token->allowsOffline(self::request($offline), 8));
+        $this->assertFalse($token->allowsOffline(self::request($restricted), 7));
+        $this->assertFalse($token->allowsOffline(self::request(preg_replace('/^(\d+)\.1\./', '$1.2.', $restricted)), 7));
+        $this->assertFalse($token->allowsOffline(self::request((string) $token->cookie(7, '/', false, true)->getValue()), 7));
+        $this->assertLessThanOrEqual(time() + 3600, $token->cookie(7, '/', true, true)->getExpiresTime());
+    }
+
     private static function request(string|null $value): Request
     {
         return new Request(cookies: ['h5p_access_7' => (string) $value]);

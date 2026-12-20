@@ -95,7 +95,7 @@ Wörter markieren, Dialogkarten, Akkordeon, Quiz (Fragenset).
 | Paketprüfung | eigene Vorprüfung (Zip-Slip, Symlinks, ZIP-Bomben) vor dem H5P-Validator, SVG-Bereinigung |
 | Bibliotheken | nur Admins (`ROLE_ADMIN`), Voter verweigert allen anderen |
 | Player | nur auf der H5P-Subdomain über https, iframe mit Sandbox, befristete signierte URL, eigene CSP ohne Fremd-Hosts |
-| Geschützte Elemente | Schutz von Element, Artikel und Seite (vererbt) zählt; Status steckt in der Signatur; Medien nur mit HMAC-Cookie, `no-store`, nicht offline |
+| Geschützte Elemente | Schutz von Element, Artikel und Seite (vererbt) zählt; Status steckt in der Signatur; Medien nur mit HMAC-Cookie, `no-store`, nicht offline (außer ein Bundle erlaubt es, siehe unten) |
 | Titel aus Paketen | wie Contao-Eingaben kodiert gespeichert (HTML, Insert-Tags) |
 | Inhaltsparameter | eigener, strengerer Validator (boolean, Gruppen, Quell-URLs nur http(s)) |
 | Daten an JavaScript | JSON im `data`-Attribut mit `JSON_HEX_*`, `{{` maskiert |
@@ -103,7 +103,7 @@ Wörter markieren, Dialogkarten, Akkordeon, Quiz (Fragenset).
 | Netzwerk | `fetchExternalData()` liefert immer `null`: kein Hub, keine Telemetrie |
 
 Routen: `/contao/h5p/upload` (Backend, Hauptdomain), auf der Subdomain `/_h5p/embed/{element}`,
-`/_h5p/manifest/{element}`, `/_h5p/files/…`, `/_h5p/core/…`, `/_h5p/script/…`, `/_h5p/sw.js`.
+`/_h5p/manifest/{element}`, `/_h5p/files/…`, `/_h5p/core/…`, `/_h5p/script/…`, `/_h5p/clear`, `/_h5p/sw.js`.
 
 ## Meldung „offline bereit“ an die Seite
 
@@ -119,7 +119,28 @@ window.addEventListener('message', (event) => {
 ```
 
 `state` ist `progress`, `ready` (alle Dateien gespeichert), `failed` (`failed` Dateien fehlen) oder `unavailable`
-(geschützter Inhalt oder Browser ohne Service Worker). Die Meldung enthält nur Zähler, keine Inhalte oder Antworten.
+(geschützter Inhalt ohne Erlaubnis oder Browser ohne Service Worker). Die Meldung enthält nur Zähler, keine Inhalte oder Antworten.
+
+## Geschützte Inhalte offline erlauben
+
+Standard ist „nein“. Ein eigenes Bundle kann es erlauben, zum Beispiel für eine Mitgliedergruppe mit vereinseigenen Geräten:
+
+```php
+#[AsEventListener]
+public function __invoke(OfflineStorageEvent $event): void
+{
+    if ($this->security->isGranted(ContaoCorePermissions::MEMBER_IN_GROUPS, [$deviceGroupId])) {
+        $event->allow();
+    }
+}
+```
+
+- Das Ereignis läuft auf der Contao-Seite, dort ist die Anmeldung bekannt. Die Erlaubnis steckt danach in der Signatur
+  der Player-Adresse und im Zugriffs-Cookie; beide gelten höchstens eine Stunde und lassen sich im Browser nicht ändern.
+- **Wer das Gerät hat, kann gespeicherte Inhalte ohne Anmeldung lesen.** Nur für Geräte erlauben, denen ihr vertraut.
+- Entfällt die Erlaubnis, löscht der Player die Kopie, sobald die Übung wieder mit Netz geöffnet wird. Um alles auf einmal
+  zu löschen, etwa nach dem Abmelden, die Adresse aus `EmbedUrlSigner::clearUrl()` in einem iframe laden (die CSP der Seite muss die H5P-Subdomain unter `frame-src` erlauben). Die Seite meldet
+  per `postMessage` `{ type: 'contao-h5p-cleared', ok: true }`. Ohne Netz geht das nicht.
 
 ## Datenschutz: Was im Browser gespeichert wird
 
@@ -132,13 +153,13 @@ nicht, an Dritte geht nichts. Das Zugriffs-Cookie geht nur beim Abruf der Medien
 | Zugriffs-Cookie `h5p_access_<Inhalt>`: Ablaufzeit, Schutzstatus, Prüfsumme, keine Kennung der Person | Cookie (`HttpOnly`, `Secure`) | `embed_url_ttl` (4 h), bei geschützten Inhalten höchstens 1 h |
 | Player, Bibliotheken und Medien für die Offline-Nutzung | Service Worker und Cache | bis der Inhalt gesperrt oder der Browser-Speicher gelöscht wird |
 
-Bei geschützten Inhalten entfallen Fortschritt und Offline-Speicher. Die dauerhafte Zufallskennung
+Bei geschützten Inhalten entfallen der Fortschritt und, ohne ausdrückliche Erlaubnis, auch der Offline-Speicher. Die dauerhafte Zufallskennung
 `H5PUserUUID`, die `h5p-core` sonst im `localStorage` ablegt, unterbindet das Bundle und löscht vorhandene;
 xAPI-Ereignisse tragen nur eine Kennung je Seitenaufruf.
 
 ## Bekannte Grenzen
 
-- Geschützte Inhalte (Element, Artikel oder Seite geschützt) sind bewusst nicht offline verfügbar.
+- Geschützte Inhalte (Element, Artikel oder Seite geschützt) sind ohne ausdrückliche Erlaubnis nicht offline verfügbar.
   Elemente außerhalb von Artikeln (z. B. in Nachrichten) gelten immer als geschützt.
 - Steckt ein Inhalt auch in einem geschützten Element, werden seine Mediendateien überall mit `no-store`
   ausgeliefert und sind dann auch im öffentlichen Element nicht offline verfügbar.

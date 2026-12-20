@@ -52,7 +52,15 @@ contao_h5p_script:
     methods: [GET, HEAD]
     schemes: [https]
     requirements:
-        file: 'h5p-(boot|storage)\.js'
+        file: 'h5p-(boot|storage|clear)\.js'
+    defaults:
+        _token_check: true
+
+contao_h5p_clear:
+    path: /_h5p/clear
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\ClearController
+    methods: [GET]
+    schemes: [https]
     defaults:
         _token_check: true
 

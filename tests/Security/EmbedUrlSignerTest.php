@@ -62,11 +62,39 @@ final class EmbedUrlSignerTest extends TestCase
         $this->assertFalse($this->signer($uriSigner)->isValid(Request::create($url)));
     }
 
+    public function testOfflinePermissionIsSigned(): void
+    {
+        $signer = $this->signer();
+        $denied = $signer->embedUrl(12, true);
+        $allowed = $signer->embedUrl(12, true, true);
+
+        $this->assertFalse($signer->isOfflineAllowed(Request::create($denied)));
+        $this->assertTrue($signer->isOfflineAllowed(Request::create($allowed)));
+        $this->assertTrue($signer->isValid(Request::create($allowed)));
+        $this->assertTrue($signer->isOfflineAllowed(Request::create($signer->embedUrl(12, false))));
+
+        $this->assertFalse($signer->isValid(Request::create($denied.'&o=1')));
+        $this->assertFalse($signer->isValid(Request::create(str_replace('/embed/12', '/embed/13', $allowed))));
+        $this->assertFalse($signer->isValid(Request::create(str_replace('/embed/', '/manifest/', $allowed))));
+    }
+
+    public function testClearUrlExpiresQuickly(): void
+    {
+        $url = $this->signer()->clearUrl();
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+        $this->assertStringStartsWith('https://h5p.example.org/_h5p/clear?', $url);
+        $this->assertTrue($this->signer()->isValid(Request::create($url)));
+        $this->assertLessThanOrEqual(time() + 300, (int) $query['_expiration']);
+    }
+
     private function signer(UriSigner|null $uriSigner = null): EmbedUrlSigner
     {
         $routes = new RouteCollection();
         $routes->add('contao_h5p_embed', new Route('/_h5p/embed/{element}'));
         $routes->add('contao_h5p_manifest', new Route('/_h5p/manifest/{element}'));
+
+        $routes->add('contao_h5p_clear', new Route('/_h5p/clear'));
 
         $config = $this->createStub(Adapter::class);
         $config->method('__call')->willReturn('h5p.example.org');

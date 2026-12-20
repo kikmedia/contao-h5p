@@ -9,18 +9,29 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class ContentAccessToken
 {
+    private const PUBLIC = '0';
+
+    private const RESTRICTED = '1';
+
+    private const RESTRICTED_OFFLINE = '2';
+
     public function __construct(
         private readonly string $secret,
         private readonly int $embedUrlTtl,
     ) {
     }
 
-    public function cookie(int $contentId, string $path, bool $restricted = false): Cookie
+    public function cookie(int $contentId, string $path, bool $restricted = false, bool $offline = false): Cookie
     {
+        $status = match (true) {
+            !$restricted => self::PUBLIC,
+            $offline => self::RESTRICTED_OFFLINE,
+            default => self::RESTRICTED,
+        };
         $expires = time() + ($restricted ? min($this->embedUrlTtl, EmbedUrlSigner::RESTRICTED_MAX_TTL) : $this->embedUrlTtl);
 
         return Cookie::create(self::name($contentId))
-            ->withValue($expires.'.'.($restricted ? '1' : '0').'.'.$this->hash($contentId, $expires, $restricted))
+            ->withValue($expires.'.'.$status.'.'.$this->hash($contentId, $expires, $status))
             ->withExpires($expires)
             ->withPath($path)
             ->withSecure(true)
@@ -34,24 +45,34 @@ final class ContentAccessToken
      */
     public function isValid(Request $request, int $contentId, bool $isPublic): bool
     {
+        $status = $this->status($request, $contentId);
+
+        return null !== $status && (self::PUBLIC !== $status || $isPublic);
+    }
+
+    /**
+     * Ob ein geschützter Inhalt im Browser gespeichert werden darf.
+     */
+    public function allowsOffline(Request $request, int $contentId): bool
+    {
+        return self::RESTRICTED_OFFLINE === $this->status($request, $contentId);
+    }
+
+    private function status(Request $request, int $contentId): string|null
+    {
         $value = $request->cookies->getString(self::name($contentId));
 
-        if (1 !== preg_match('/^(\d{1,12})\.([01])\.([a-f0-9]{64})$/', $value, $matches)) {
-            return false;
+        if (1 !== preg_match('/^(\d{1,12})\.([012])\.([a-f0-9]{64})$/D', $value, $matches)) {
+            return null;
         }
 
         $expires = (int) $matches[1];
-        $restricted = '1' === $matches[2];
 
-        if ($expires < time()) {
-            return false;
+        if ($expires < time() || !hash_equals($this->hash($contentId, $expires, $matches[2]), $matches[3])) {
+            return null;
         }
 
-        if (!hash_equals($this->hash($contentId, $expires, $restricted), $matches[3])) {
-            return false;
-        }
-
-        return $restricted || $isPublic;
+        return $matches[2];
     }
 
     private static function name(int $contentId): string
@@ -59,8 +80,8 @@ final class ContentAccessToken
         return 'h5p_access_'.$contentId;
     }
 
-    private function hash(int $contentId, int $expires, bool $restricted): string
+    private function hash(int $contentId, int $expires, string $status): string
     {
-        return hash_hmac('sha256', 'contao_h5p_content|'.$contentId.'|'.$expires.'|'.($restricted ? '1' : '0'), $this->secret);
+        return hash_hmac('sha256', 'contao_h5p_content|'.$contentId.'|'.$expires.'|'.$status, $this->secret);
     }
 }

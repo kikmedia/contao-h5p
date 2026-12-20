@@ -50,7 +50,7 @@ final class PlayerBuilder
      * @param array<string, mixed> $content
      * @return array{integration: array<string, mixed>, scripts: list<string>, styles: list<string>}
      */
-    public function build(array $content, bool $showFrame, bool $showCopyright, string $manifestUrl, bool $restricted): array
+    public function build(array $content, bool $showFrame, bool $showCopyright, string $manifestUrl, bool $restricted, bool $offline): array
     {
         $core = $this->factory->core();
         $contentId = (int) $content['id'];
@@ -61,8 +61,9 @@ final class PlayerBuilder
         $coreScripts = array_map(fn (string $p): string => $this->urls->core($p).'?ver='.self::coreVersion(), \H5PCore::$scripts);
         $coreStyles = array_map(fn (string $p): string => $this->urls->core($p).'?ver='.self::coreVersion(), \H5PCore::$styles);
 
-        $offline = !$restricted;
-        $saveFreq = $offline && 'none' !== $this->userDataStorage ? 30 : false;
+        // Antworten geschützter Inhalte werden nie gespeichert, auch wenn sie offline verfügbar sind.
+        $storage = $restricted ? 'none' : $this->userDataStorage;
+        $saveFreq = 'none' !== $storage ? 30 : false;
 
         $integration = [
             'baseUrl' => $this->urls->playerOrigin(),
@@ -105,7 +106,7 @@ final class PlayerBuilder
             ],
 
             'contaoH5p' => [
-                'storage' => $offline ? $this->userDataStorage : 'none',
+                'storage' => $storage,
                 'offline' => $offline,
                 'contentId' => $contentId,
                 'serviceWorker' => $offline ? $this->urls->route('contao_h5p_service_worker') : '',
@@ -132,7 +133,7 @@ final class PlayerBuilder
      */
     public function offlineUrls(array $content, string $embedUrl): array
     {
-        $built = $this->build($content, false, false, '', false);
+        $built = $this->build($content, false, false, '', false, true);
         $urls = [$embedUrl, ...$built['scripts'], ...$built['styles']];
 
         foreach (['fonts', 'images'] as $dir) {

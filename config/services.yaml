@@ -18,6 +18,7 @@ services:
             - '../src/ContaoH5pBundle.php'
             - '../src/ContaoManager/'
             - '../src/Editor/'
+            - '../src/Event/'
             - '../src/H5p/ContentValidator.php'
             - '../src/H5p/ContentTitle.php'
             - '../src/H5p/MetadataSanitizer.php'

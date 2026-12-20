@@ -12,4 +12,6 @@ Erste Fassung für Contao 5.7 LTS und 6.x:
 - Offline-Betrieb per Service Worker, Fortschritt in sessionStorage oder localStorage
 - Player-Antworten mit `no-transform`, damit Beschleuniger wie PageSpeed keine Dateien umbenennen
 - Player meldet der einbettenden Seite per `postMessage`, ob er offline bereit ist (`contao-h5p-offline`)
+- Ereignis `OfflineStorageEvent`: Andere Bundles können erlauben, dass geschützte Inhalte offline verfügbar sind (Standard: nein)
+- Signierte Seite zum Löschen aller gespeicherten Inhalte im Browser (`EmbedUrlSigner::clearUrl()`)
 - Getestet mit Contao 5.7.19 und 6.0.9 in Chrome, Firefox und Safari (WebKit)

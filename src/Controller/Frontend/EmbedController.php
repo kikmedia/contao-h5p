@@ -41,12 +41,14 @@ final class EmbedController
 
         $row = $this->repository->findContentWithLibrary($checked['contentId']) ?? [];
         $restricted = $checked['restricted'];
+        $offline = $checked['offline'];
         $player = $this->builder->build(
             $content,
             (bool) ($row['showFrame'] ?? false),
             (bool) ($row['showCopyright'] ?? true),
-            $restricted ? '' : $this->signer->manifestUrl($element, false),
+            $offline ? $this->signer->manifestUrl($element, $restricted, true) : '',
             $restricted,
+            $offline,
         );
 
         $response = new Response($this->twig->render('@Contao/h5p/embed.html.twig', [
@@ -65,9 +67,9 @@ final class EmbedController
         $response->setPrivate();
 
         $path = $this->urlGenerator->generate('contao_h5p_files', ['path' => 'content/'.$content['id'].'/x']);
-        $response->headers->setCookie($this->accessToken->cookie((int) $content['id'], substr($path, 0, -1), $restricted));
+        $response->headers->setCookie($this->accessToken->cookie((int) $content['id'], substr($path, 0, -1), $restricted, $offline));
 
-        if ($restricted) {
+        if (!$offline) {
             $response->headers->addCacheControlDirective('no-store');
         } else {
             $response->headers->addCacheControlDirective('no-cache');

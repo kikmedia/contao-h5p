@@ -25,7 +25,7 @@ final class ManifestController
     {
         $checked = $this->access->check($request, $element);
 
-        if ($checked['restricted']) {
+        if (!$checked['offline']) {
             throw new NotFoundHttpException();
         }
 
@@ -35,7 +35,7 @@ final class ManifestController
             throw new NotFoundHttpException();
         }
 
-        $urls = $this->builder->offlineUrls($content, $this->signer->embedUrl($element, false));
+        $urls = $this->builder->offlineUrls($content, $this->signer->embedUrl($element, $checked['restricted'], true));
 
         $response = new JsonResponse(['version' => 1, 'urls' => $urls]);
         $response->setEncodingOptions(JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

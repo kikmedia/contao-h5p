@@ -68,7 +68,7 @@ final class AssetController
 
     private const CORE_DIRS = ['js', 'styles', 'fonts', 'images'];
 
-    private const SCRIPTS = ['h5p-boot.js', 'h5p-storage.js'];
+    private const SCRIPTS = ['h5p-boot.js', 'h5p-storage.js', 'h5p-clear.js'];
 
     public function __construct(
         private readonly StoragePaths $paths,
@@ -120,14 +120,14 @@ final class AssetController
             throw new AccessDeniedHttpException();
         }
 
-        $restricted = $usage['restricted'];
+        $noStore = $usage['restricted'] && !$this->accessToken->allowsOffline($request, $contentId);
 
         $file = $this->resolve($this->paths->contentDir($contentId), $rest);
         $response = $this->respond($file, false);
 
         $response->setPrivate();
 
-        if ($restricted) {
+        if ($noStore) {
             $response->headers->addCacheControlDirective('no-store');
         } else {
             $response->headers->addCacheControlDirective('no-cache');

@@ -12,6 +12,7 @@ function isOurs(url) {
 
     return url.pathname.indexOf(SCOPE) === 0
         && url.pathname.indexOf(SCOPE + 'manifest/') !== 0
+        && url.pathname !== SCOPE + 'clear'
         && url.pathname !== SCOPE + 'sw.js';
 }
 

@@ -12,6 +12,10 @@ final class EmbedUrlSigner
 {
     private const RESTRICTED_PARAMETER = 'r';
 
+    private const OFFLINE_PARAMETER = 'o';
+
+    private const CLEAR_TTL = 300;
+
     private const EXPIRATION_PARAMETER = '_expiration';
 
     public const RESTRICTED_MAX_TTL = 3600;
@@ -23,14 +27,25 @@ final class EmbedUrlSigner
     ) {
     }
 
-    public function embedUrl(int $elementId, bool $restricted): string
+    /**
+     * @param bool $offline ob ein geschützter Inhalt im Browser gespeichert werden darf; öffentliche dürfen es immer
+     */
+    public function embedUrl(int $elementId, bool $restricted, bool $offline = false): string
     {
-        return $this->sign('contao_h5p_embed', $elementId, $restricted);
+        return $this->sign('contao_h5p_embed', $elementId, $restricted, $offline);
     }
 
-    public function manifestUrl(int $elementId, bool $restricted): string
+    public function manifestUrl(int $elementId, bool $restricted, bool $offline = false): string
     {
-        return $this->sign('contao_h5p_manifest', $elementId, $restricted);
+        return $this->sign('contao_h5p_manifest', $elementId, $restricted, $offline);
+    }
+
+    /**
+     * Seite, die alle gespeicherten Inhalte im Browser löscht. In einem iframe laden.
+     */
+    public function clearUrl(): string
+    {
+        return $this->uriSigner->sign($this->urls->route('contao_h5p_clear'), new \DateTimeImmutable('+'.self::CLEAR_TTL.' seconds'));
     }
 
     public function isValid(Request $request): bool
@@ -43,14 +58,25 @@ final class EmbedUrlSigner
         return '1' === $request->query->get(self::RESTRICTED_PARAMETER);
     }
 
+    public function isOfflineAllowed(Request $request): bool
+    {
+        return !$this->isRestricted($request) || '1' === $request->query->get(self::OFFLINE_PARAMETER);
+    }
+
     public function ttl(bool $restricted = false): int
     {
         return $restricted ? min($this->embedUrlTtl, self::RESTRICTED_MAX_TTL) : $this->embedUrlTtl;
     }
 
-    private function sign(string $route, int $elementId, bool $restricted): string
+    private function sign(string $route, int $elementId, bool $restricted, bool $offline): string
     {
-        $url = $this->urls->route($route, ['element' => $elementId, self::RESTRICTED_PARAMETER => $restricted ? 1 : 0]);
+        $parameters = ['element' => $elementId, self::RESTRICTED_PARAMETER => $restricted ? 1 : 0];
+
+        if ($restricted && $offline) {
+            $parameters[self::OFFLINE_PARAMETER] = 1;
+        }
+
+        $url = $this->urls->route($route, $parameters);
 
         return $this->uriSigner->sign($url, new \DateTimeImmutable('+'.$this->ttl($restricted).' seconds'));
     }
