@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ language }}" class="h5p-iframe">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ title }}</title>
+    {% for style in styles %}
+        <link rel="stylesheet" href="{{ style }}">
+    {% endfor %}
+</head>
+<body>
+    <div id="contao-h5p-config" hidden data-integration="{{ integration_json }}"></div>
+    <div class="h5p-content" data-content-id="{{ content_id }}"></div>
+    {% for script in scripts %}
+        <script src="{{ script }}"></script>
+    {% endfor %}
+</body>
+</html>

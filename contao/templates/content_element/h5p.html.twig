@@ -1,0 +1,24 @@
+{% extends "@Contao/content_element/_base.html.twig" %}
+
+{% block content %}
+    {% if missing_embed_host %}
+        <p class="tl_info">{{ 'tl_content.h5pMissingEmbedHost'|trans({}, 'contao_tl_content') }}</p>
+    {% elseif embed_url %}
+        {% do csp_source('frame-src', player_origin) %}
+        <iframe
+            class="h5p-player"
+            src="{{ embed_url }}"
+            title="{{ h5p_title }}"
+            sandbox="{{ sandbox }}"
+            allow="fullscreen; autoplay"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            data-h5p-origin="{{ player_origin }}"
+            height="400"
+        ></iframe>
+        {% add "contao_h5p_resizer" to body %}
+            <script src="{{ asset('bundles/contaoh5p/h5p-resizer.js') }}" defer></script>
+        {% endadd %}
+    {% endif %}
+{% endblock %}

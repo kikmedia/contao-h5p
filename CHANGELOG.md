@@ -1,0 +1,13 @@
+# Changelog
+
+## Unveröffentlicht
+
+Erste Fassung für Contao 5.7 LTS und 6.x:
+
+- Upload von `.h5p`-Paketen mit eigener Vorprüfung (Pfade, Symlinks, Größe), SVG-Bereinigung und strengerem Inhaltsvalidator
+- Bibliotheksverwaltung nur für Admins
+- Inhaltselement „H5P-Inhalt“
+- Player ausschließlich auf einer eigenen Subdomain (System → Einstellungen), nur über https, mit eigener CSP
+- Zugriffsschutz über Element, Artikel und Seite, befristete signierte URLs
+- Offline-Betrieb per Service Worker, Fortschritt in sessionStorage oder localStorage
+- Getestet mit Contao 5.7.19 und 6.0.9 in Chrome, Firefox und Safari (WebKit)

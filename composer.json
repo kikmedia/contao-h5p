@@ -1,0 +1,68 @@
+{
+    "name": "kikmedia/contao-h5p",
+    "description": "H5P-Inhalte in Contao 5.7 LTS und 6.x abspielen, offline-fähig",
+    "type": "contao-bundle",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "contao",
+        "h5p",
+        "e-learning",
+        "offline"
+    ],
+    "authors": [
+        {
+            "name": "kikmedia",
+            "homepage": "https://kikmedia.de"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-zip": "*",
+        "contao/core-bundle": "^5.7.17 || ^6.0",
+        "doctrine/dbal": "^3.7 || ^4.3",
+        "enshrined/svg-sanitize": "^1.0",
+        "h5p/h5p-core": "~1.28.0",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
+        "symfony/asset": "^7.4 || ^8.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/filesystem": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0",
+        "symfony/security-csrf": "^7.4 || ^8.0",
+        "twig/twig": "^3.8"
+    },
+    "require-dev": {
+        "contao/manager-plugin": "^2.13",
+        "phpunit/phpunit": "^11.5",
+        "phpstan/phpstan": "^2.1"
+    },
+    "conflict": {
+        "contao/manager-plugin": "<2.13 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kikmedia\\ContaoH5pBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kikmedia\\ContaoH5pBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "Kikmedia\\ContaoH5pBundle\\ContaoManager\\Plugin"
+    },
+    "config": {
+        "allow-plugins": {
+            "contao-components/installer": false,
+            "contao/manager-plugin": false,
+            "php-http/discovery": false
+        }
+    }
+}

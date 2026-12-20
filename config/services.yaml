@@ -1,0 +1,32 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $storageDir: '%contao_h5p.storage_dir%'
+            $maxPackageSize: '%contao_h5p.max_package_size%'
+            $maxUnpackedSize: '%contao_h5p.max_unpacked_size%'
+            $maxFiles: '%contao_h5p.max_files%'
+            $userDataStorage: '%contao_h5p.user_data_storage%'
+            $embedUrlTtl: '%contao_h5p.embed_url_ttl%'
+            $secret: '%kernel.secret%'
+            $csrfTokenName: '%contao.csrf_token_name%'
+
+    Kikmedia\ContaoH5pBundle\:
+        resource: '../src/'
+        exclude:
+            - '../src/ContaoH5pBundle.php'
+            - '../src/ContaoManager/'
+            - '../src/Editor/'
+            - '../src/H5p/ContentValidator.php'
+            - '../src/H5p/ContentTitle.php'
+            - '../src/H5p/MetadataSanitizer.php'
+            - '../src/H5p/ContaoFileStorage.php'
+            - '../src/H5p/EmbedHostMissingException.php'
+            - '../src/Package/ImportResult.php'
+            - '../src/Storage/UnsafePathException.php'
+
+    Kikmedia\ContaoH5pBundle\Controller\:
+        resource: '../src/Controller/'
+        public: true
+        tags: ['controller.service_arguments']

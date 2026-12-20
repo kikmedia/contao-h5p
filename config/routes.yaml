@@ -1,0 +1,65 @@
+contao_h5p_backend_upload:
+    path: /contao/h5p/upload
+    controller: Kikmedia\ContaoH5pBundle\Controller\Backend\UploadController
+    methods: [GET, POST]
+    defaults:
+        _scope: backend
+        _token_check: true
+
+contao_h5p_embed:
+    path: /_h5p/embed/{element}
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\EmbedController
+    methods: [GET]
+    schemes: [https]
+    requirements:
+        element: '\d+'
+    defaults:
+        _token_check: true
+
+contao_h5p_manifest:
+    path: /_h5p/manifest/{element}
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\ManifestController
+    methods: [GET]
+    schemes: [https]
+    requirements:
+        element: '\d+'
+    defaults:
+        _token_check: true
+
+contao_h5p_files:
+    path: /_h5p/files/{path}
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\AssetController::files
+    methods: [GET, HEAD]
+    schemes: [https]
+    requirements:
+        path: '(libraries|content)/[A-Za-z0-9._\-/]+'
+    defaults:
+        _token_check: true
+
+contao_h5p_core:
+    path: /_h5p/core/{path}
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\AssetController::core
+    methods: [GET, HEAD]
+    schemes: [https]
+    requirements:
+        path: '(js|styles|fonts|images)/[A-Za-z0-9._\-/]+'
+    defaults:
+        _token_check: true
+
+contao_h5p_script:
+    path: /_h5p/script/{file}
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\AssetController::script
+    methods: [GET, HEAD]
+    schemes: [https]
+    requirements:
+        file: 'h5p-(boot|storage)\.js'
+    defaults:
+        _token_check: true
+
+contao_h5p_service_worker:
+    path: /_h5p/sw.js
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\ServiceWorkerController
+    methods: [GET]
+    schemes: [https]
+    defaults:
+        _token_check: true

@@ -1,0 +1,65 @@
+{% extends "@Contao/be_main" %}
+
+{% block main_content %}
+    <div id="tl_buttons">
+        <a href="{{ back_url }}" class="header_back" accesskey="b">Zurück</a>
+    </div>
+
+    {% if errors is not empty %}
+        <div class="tl_message">
+            {% for error in errors %}
+                <p class="tl_error">{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if infos is not empty %}
+        <div class="tl_message">
+            {% for info in infos %}
+                <p class="tl_info">{{ info }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="tl_form">
+        <input type="hidden" name="REQUEST_TOKEN" value="{{ request_token }}">
+
+        <div class="tl_formbody_edit">
+            <fieldset class="tl_tbox">
+                <div class="widget">
+                    <h3><label for="ctrl_package">.h5p-Datei <span class="mandatory">*</span></label></h3>
+                    <input type="file" name="package" id="ctrl_package" accept=".h5p" required>
+                    <p class="tl_help tl_tip">Höchstens {{ max_size_mb }} MB. Inhalte dürfen nur Bibliotheken nutzen, die bereits installiert sind.</p>
+                </div>
+
+                <div class="widget">
+                    <h3><label for="ctrl_title">Titel</label></h3>
+                    <input type="text" name="title" id="ctrl_title" class="tl_text" maxlength="255" value="{{ value_title }}">
+                    <p class="tl_help tl_tip">Leer lassen, um den Titel aus dem Paket zu übernehmen.</p>
+                </div>
+
+                {% if is_admin %}
+                    <div class="widget">
+                        <div class="tl_checkbox_single_container">
+                            <input type="checkbox" name="install_libraries" id="ctrl_install_libraries" value="1" class="tl_checkbox">
+                            <label for="ctrl_install_libraries">Neue oder aktualisierte Bibliotheken aus dem Paket installieren</label>
+                        </div>
+                        <p class="tl_help tl_tip">Bibliotheken enthalten JavaScript, das im Player ausgeführt wird. Nur Pakete aus vertrauenswürdiger Quelle.</p>
+                    </div>
+                    <div class="widget">
+                        <div class="tl_checkbox_single_container">
+                            <input type="checkbox" name="libraries_only" id="ctrl_libraries_only" value="1" class="tl_checkbox">
+                            <label for="ctrl_libraries_only">Nur Bibliotheken installieren, keinen Inhalt anlegen</label>
+                        </div>
+                    </div>
+                {% endif %}
+            </fieldset>
+        </div>
+
+        <div class="tl_formbody_submit">
+            <div class="tl_submit_container">
+                <button type="submit" class="tl_submit">Hochladen und prüfen</button>
+            </div>
+        </div>
+    </form>
+{% endblock %}
