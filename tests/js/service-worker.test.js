@@ -135,3 +135,27 @@ for (const [name, network] of [
         assert.deepEqual([last.state, last.failed, last.total], ['failed', 1, 2]);
     });
 }
+
+const denied = (headers = {}) => async () => new Response('', { status: 403, headers: { 'Cache-Control': 'no-store', ...headers } });
+const page = () => new Response('Player', { headers: { 'X-H5P-Content': '7' } });
+
+test('abgelaufen: Kopie bleibt und wird gezeigt', async () => {
+    const w = worker(denied({ 'X-H5P-Expired': '1' }));
+    w.store.set(AUDIO, copy());
+    w.store.set(EMBED, page());
+
+    assert.equal(await (await w.request(EMBED + '?r=1')).text(), 'Player');
+    assert.equal(await (await w.request(AUDIO)).text(), '0123456789');
+    assert.equal((await w.request(AUDIO, 'bytes=2-4')).status, 206);
+    await w.precache([AUDIO]);
+    assert.equal(w.store.size, 2);
+});
+
+test('entzogen: Kopie wird gelöscht', async () => {
+    const w = worker(denied());
+    w.store.set(AUDIO, copy());
+    w.store.set(EMBED, page());
+
+    assert.equal((await w.request(EMBED + '?r=1')).status, 403);
+    assert.equal(w.store.size, 0);
+});

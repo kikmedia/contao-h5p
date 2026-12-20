@@ -58,7 +58,15 @@ final class ContentAccessToken
         return self::RESTRICTED_OFFLINE === $this->status($request, $contentId);
     }
 
-    private function status(Request $request, int $contentId): string|null
+    /**
+     * Ob das Cookie fehlt oder nur die Frist vorbei ist. Abgelaufene Cookies schickt der Browser nicht mehr mit.
+     */
+    public function isExpired(Request $request, int $contentId): bool
+    {
+        return !$request->cookies->has(self::name($contentId)) || null !== $this->status($request, $contentId, true) && null === $this->status($request, $contentId);
+    }
+
+    private function status(Request $request, int $contentId, bool $ignoreExpiry = false): string|null
     {
         $value = $request->cookies->getString(self::name($contentId));
 
@@ -68,7 +76,7 @@ final class ContentAccessToken
 
         $expires = (int) $matches[1];
 
-        if ($expires < time() || !hash_equals($this->hash($contentId, $expires, $matches[2]), $matches[3])) {
+        if ((!$ignoreExpiry && $expires < time()) || !hash_equals($this->hash($contentId, $expires, $matches[2]), $matches[3])) {
             return null;
         }
 

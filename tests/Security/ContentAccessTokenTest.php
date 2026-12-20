@@ -80,6 +80,17 @@ final class ContentAccessTokenTest extends TestCase
         $this->assertLessThanOrEqual(time() + 3600, $token->cookie(7, '/', true, true)->getExpiresTime());
     }
 
+    public function testDistinguishesExpiredFromForged(): void
+    {
+        $token = new ContentAccessToken('secret', 14400);
+        $expired = (string) (new ContentAccessToken('secret', -10))->cookie(7, '/', true)->getValue();
+
+        $this->assertTrue($token->isExpired(self::request($expired), 7));
+        $this->assertTrue($token->isExpired(new Request(), 7));
+        $this->assertFalse($token->isExpired(self::request(str_replace('.1.', '.2.', $expired)), 7));
+        $this->assertFalse($token->isExpired(self::request((string) $token->cookie(7, '/', false)->getValue()), 7));
+    }
+
     private static function request(string|null $value): Request
     {
         return new Request(cookies: ['h5p_access_7' => (string) $value]);

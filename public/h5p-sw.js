@@ -34,7 +34,16 @@ function contentIdOf(url) {
     return match ? match[1] : null;
 }
 
+// Adresse oder Cookie nur abgelaufen, z. B. weil die Seite bei schwachem Netz aus dem Speicher kam: Kopie behalten.
+function expired(response) {
+    return response.status === 403 && response.headers.get('X-H5P-Expired') === '1';
+}
+
 function revoked(response) {
+    if (expired(response)) {
+        return false;
+    }
+
     return response.status === 401 || response.status === 403 || response.status === 410
         || (response.headers.get('Cache-Control') || '').indexOf('no-store') !== -1;
 }
@@ -196,7 +205,9 @@ function networkFirst(event, url, key) {
         return fetch(event.request).then(function (response) {
             event.waitUntil(storable(response) ? cache.put(key, response.clone()) : discard(cache, url, key, response));
 
-            return response;
+            return expired(response) ? cache.match(key).then(function (hit) {
+                return hit || response;
+            }) : response;
         }).catch(function (error) {
             return cache.match(key).then(function (hit) {
                 if (hit) {
@@ -262,7 +273,11 @@ function rangeNetworkFirst(event, url, key) {
             }));
         }
 
-        return response;
+        return expired(response) ? caches.open(CACHE).then(function (cache) {
+            return cache.match(key);
+        }).then(function (hit) {
+            return hit ? partial(hit, request.headers.get('range')) : response;
+        }) : response;
     }, function (error) {
         return caches.open(CACHE).then(function (cache) {
             return cache.match(key);

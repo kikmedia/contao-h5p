@@ -6,6 +6,7 @@ namespace Kikmedia\ContaoH5pBundle\Controller\Frontend;
 
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Kikmedia\ContaoH5pBundle\Security\EmbedUrlSigner;
+use Kikmedia\ContaoH5pBundle\Security\ExpiredAccessException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,6 +24,10 @@ final class PlayerAccess
      */
     public function check(Request $request, int $elementId): array
     {
+        if ($this->signer->isExpired($request)) {
+            throw new ExpiredAccessException();
+        }
+
         if (!$this->signer->isValid($request)) {
             throw new AccessDeniedHttpException('Ungültige oder abgelaufene Signatur.');
         }

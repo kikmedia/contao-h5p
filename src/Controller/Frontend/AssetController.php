@@ -7,6 +7,7 @@ namespace Kikmedia\ContaoH5pBundle\Controller\Frontend;
 use Kikmedia\ContaoH5pBundle\H5p\PlayerBuilder;
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Kikmedia\ContaoH5pBundle\Security\ContentAccessToken;
+use Kikmedia\ContaoH5pBundle\Security\ExpiredAccessException;
 use Kikmedia\ContaoH5pBundle\Security\PlayerContentSecurityPolicy;
 use Kikmedia\ContaoH5pBundle\Storage\StoragePaths;
 use Kikmedia\ContaoH5pBundle\Storage\UnsafePathException;
@@ -117,7 +118,7 @@ final class AssetController
         $usage = $this->repository->findContentUsage($contentId);
 
         if (!$this->accessToken->isValid($request, $contentId, $usage['public'])) {
-            throw new AccessDeniedHttpException();
+            throw $this->accessToken->isExpired($request, $contentId) ? new ExpiredAccessException() : new AccessDeniedHttpException();
         }
 
         $noStore = $usage['restricted'] && !$this->accessToken->allowsOffline($request, $contentId);

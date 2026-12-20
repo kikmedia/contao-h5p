@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\EventListener;
 
 use Kikmedia\ContaoH5pBundle\H5p\EmbedHost;
+use Kikmedia\ContaoH5pBundle\Security\ExpiredAccessException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -98,7 +99,13 @@ final class PlayerHostListener
 
         $exception = $event->getThrowable();
         $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : Response::HTTP_INTERNAL_SERVER_ERROR;
-        $event->setResponse(self::plain($status));
+        $response = self::plain($status);
+
+        if ($exception instanceof ExpiredAccessException) {
+            $response->headers->set(ExpiredAccessException::HEADER, '1');
+        }
+
+        $event->setResponse($response);
         $event->allowCustomResponseCode();
     }
 

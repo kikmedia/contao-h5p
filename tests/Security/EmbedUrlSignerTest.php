@@ -88,6 +88,18 @@ final class EmbedUrlSignerTest extends TestCase
         $this->assertLessThanOrEqual(time() + 300, (int) $query['_expiration']);
     }
 
+    public function testDistinguishesExpiredFromForged(): void
+    {
+        $uriSigner = new UriSigner('secret');
+        $expired = $uriSigner->sign('https://h5p.example.org/_h5p/embed/12?r=1', new \DateTimeImmutable('-1 minute'));
+        $signer = $this->signer($uriSigner);
+
+        $this->assertTrue($signer->isExpired(Request::create($expired)));
+        $this->assertFalse($signer->isExpired(Request::create($expired.'&o=1')));
+        $this->assertFalse($signer->isExpired(Request::create('https://h5p.example.org/_h5p/embed/12?r=1')));
+        $this->assertFalse($signer->isExpired(Request::create($signer->embedUrl(12, true))));
+    }
+
     private function signer(UriSigner|null $uriSigner = null): EmbedUrlSigner
     {
         $routes = new RouteCollection();
