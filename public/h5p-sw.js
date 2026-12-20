@@ -107,9 +107,18 @@ self.addEventListener('activate', function (event) {
     );
 });
 
-function precache(urls) {
+// Meldet nach jeder Datei den Stand und am Ende, wie viele Dateien fehlen.
+function precache(urls, report) {
     return caches.open(CACHE).then(function (cache) {
         var list = urls.slice(0, MAX_PRECACHE);
+        var failed = urls.length - list.length;
+        var done = 0;
+
+        function next(stored) {
+            done++;
+            failed += stored === false ? 1 : 0;
+            report({ state: 'progress', done: done, total: urls.length });
+        }
 
         return list.reduce(function (chain, raw) {
             return chain.then(function () {
@@ -133,13 +142,17 @@ function precache(urls) {
                     }
 
                     return fetch(url.href, { credentials: 'same-origin' }).then(function (response) {
-                        return storable(response) ? cache.put(key, response) : discard(cache, url, key, response);
+                        return storable(response) ? cache.put(key, response) : discard(cache, url, key, response).then(function () {
+                            return false;
+                        });
                     }).catch(function () {
-                        return null;
+                        return false;
                     });
                 });
-            });
-        }, Promise.resolve());
+            }).then(next);
+        }, Promise.resolve()).then(function () {
+            report({ state: failed === 0 ? 'ready' : 'failed', failed: failed, total: urls.length });
+        });
     });
 }
 
@@ -168,7 +181,13 @@ self.addEventListener('message', function (event) {
         return typeof url === 'string';
     });
 
-    event.waitUntil(precache(urls));
+    var port = event.ports && event.ports[0];
+
+    event.waitUntil(precache(urls, function (message) {
+        if (port) {
+            port.postMessage(message);
+        }
+    }));
 });
 
 function networkFirst(event, url, key) {

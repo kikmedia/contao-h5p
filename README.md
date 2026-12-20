@@ -105,6 +105,22 @@ Wörter markieren, Dialogkarten, Akkordeon, Quiz (Fragenset).
 Routen: `/contao/h5p/upload` (Backend, Hauptdomain), auf der Subdomain `/_h5p/embed/{element}`,
 `/_h5p/manifest/{element}`, `/_h5p/files/…`, `/_h5p/core/…`, `/_h5p/script/…`, `/_h5p/sw.js`.
 
+## Meldung „offline bereit“ an die Seite
+
+Der Player meldet der Seite, die ihn einbettet, den Stand des Offline-Speichers:
+
+```js
+window.addEventListener('message', (event) => {
+    if (event.origin === iframe.dataset.h5pOrigin && event.source === iframe.contentWindow
+        && event.data?.type === 'contao-h5p-offline') {
+        // event.data: { state, done, total, failed }
+    }
+});
+```
+
+`state` ist `progress`, `ready` (alle Dateien gespeichert), `failed` (`failed` Dateien fehlen) oder `unavailable`
+(geschützter Inhalt oder Browser ohne Service Worker). Die Meldung enthält nur Zähler, keine Inhalte oder Antworten.
+
 ## Datenschutz: Was im Browser gespeichert wird
 
 Alles liegt nur unter der H5P-Subdomain im Browser der Besucher. Antworten und Fortschritt verlassen den Browser

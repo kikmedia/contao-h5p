@@ -60,7 +60,10 @@ final class H5pUrls
 
     public function script(string $file): string
     {
-        return $this->playerOrigin().$this->path('contao_h5p_script', ['file' => $file]);
+        // Versionsnummer, weil der Service Worker Skripte zuerst aus dem Speicher nimmt.
+        $version = substr((string) hash_file('sha256', \dirname(__DIR__, 2).'/public/'.$file), 0, 12);
+
+        return $this->playerOrigin().$this->path('contao_h5p_script', ['file' => $file]).'?ver='.$version;
     }
 
     /**

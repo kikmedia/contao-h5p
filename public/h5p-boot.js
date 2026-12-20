@@ -37,10 +37,50 @@
         }
     }
 
+    // Sagt der einbettenden Seite, ob die Übung offline bereit ist. Enthält nur Zähler, keine Inhalte.
+    // Wer den Player einbetten darf, regelt die CSP (frame-ancestors).
+    function report(message) {
+        if (window.parent !== window) {
+            window.parent.postMessage({
+                type: 'contao-h5p-offline',
+                state: message.state,
+                done: message.done || 0,
+                failed: message.failed || 0,
+                total: message.total || 0
+            }, '*');
+        }
+    }
+
+    // Nach einem Update erst den neuen Service Worker abwarten.
+    function current(registration) {
+        return registration.update().catch(function () {
+        }).then(function () {
+            var worker = registration.installing || registration.waiting;
+
+            if (!worker) {
+                return registration;
+            }
+
+            return new Promise(function (resolve) {
+                worker.addEventListener('statechange', function () {
+                    if (worker.state === 'activated' || worker.state === 'redundant') {
+                        resolve(registration);
+                    }
+                });
+
+                if (worker.state === 'activated') {
+                    resolve(registration);
+                }
+            });
+        });
+    }
+
     function precache(registration) {
         var manifest = sameOriginUrl(config.manifest);
 
         if (!manifest) {
+            report({ state: 'unavailable' });
+
             return;
         }
 
@@ -50,6 +90,8 @@
             })
             .then(function (data) {
                 if (!data || !Array.isArray(data.urls) || !registration.active) {
+                    report({ state: 'failed' });
+
                     return;
                 }
 
@@ -57,9 +99,15 @@
                     return sameOriginUrl(url) !== null;
                 });
 
-                registration.active.postMessage({ type: 'contao-h5p-precache', urls: urls });
+                var channel = new MessageChannel();
+
+                channel.port1.onmessage = function (event) {
+                    report(event.data);
+                };
+                registration.active.postMessage({ type: 'contao-h5p-precache', urls: urls }, [channel.port2]);
             })
             .catch(function () {
+                report({ state: 'failed' });
             });
     }
 
@@ -83,9 +131,13 @@
                 .then(function () {
                     return navigator.serviceWorker.ready;
                 })
+                .then(current)
                 .then(precache)
                 .catch(function () {
+                    report({ state: 'failed' });
                 });
         }
+    } else {
+        report({ state: 'unavailable' });
     }
 })();

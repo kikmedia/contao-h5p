@@ -32,6 +32,19 @@ function worker(network) {
 
     return {
         store,
+        async precache(urls) {
+            const pending = [];
+            const reports = [];
+            listeners.message({
+                origin: ORIGIN,
+                data: { type: 'contao-h5p-precache', urls },
+                ports: [{ postMessage: (message) => reports.push(message) }],
+                waitUntil: (p) => pending.push(p),
+            });
+            await Promise.all(pending);
+
+            return reports;
+        },
         async request(url, range) {
             const pending = [];
             let answer;
@@ -101,3 +114,24 @@ test('entzogener Zugriff löscht auch beim Teilabruf alle Kopien des Inhalts', a
     assert.equal(r.status, 403);
     assert.deepEqual([...w.store.keys()], [ORIGIN + '/_h5p/files/content/77/b.mp3']);
 });
+
+test('Vorausladen meldet Fortschritt und „bereit“', async () => {
+    const w = worker(async () => copy());
+    const reports = await w.precache([EMBED + '?_hash=a', AUDIO]);
+
+    assert.deepEqual(reports.map((r) => [r.state, r.done]), [['progress', 1], ['progress', 2], ['ready', undefined]]);
+    assert.deepEqual([...w.store.keys()], [EMBED, AUDIO]);
+});
+
+for (const [name, network] of [
+    ['Netz bricht ab', offline],
+    ['Serverfehler', async () => new Response('', { status: 503 })],
+    ['Antwort mit no-store', async () => new Response('', { headers: { 'Cache-Control': 'no-store' } })],
+]) {
+    test('Vorausladen meldet fehlende Dateien: ' + name, async () => {
+        const reports = await worker(async (url) => (url === AUDIO ? network() : copy())).precache([EMBED, AUDIO]);
+        const last = reports.at(-1);
+
+        assert.deepEqual([last.state, last.failed, last.total], ['failed', 1, 2]);
+    });
+}
