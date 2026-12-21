@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\H5p;
 
 use enshrined\svgSanitize\Sanitizer;
+use Kikmedia\ContaoH5pBundle\Editor\EditorFile;
+use Kikmedia\ContaoH5pBundle\Editor\FileTooLargeException;
 use Kikmedia\ContaoH5pBundle\Storage\StoragePaths;
 use Kikmedia\ContaoH5pBundle\Storage\UnsafePathException;
 use Symfony\Component\Filesystem\Filesystem;
@@ -130,19 +132,101 @@ final class ContaoFileStorage implements \H5PFileStorage
         return $content;
     }
 
-    public function saveFile($file, $contentId): never
+    /**
+     * @param EditorFile $file
+     * @return string Pfad relativ zum Inhalts- bzw. Editor-Ordner
+     */
+    public function saveFile($file, $contentId): string
     {
-        throw new \LogicException('Datei-Uploads aus dem Editor folgen in Phase 2.');
+        if (!$file instanceof EditorFile) {
+            throw new \InvalidArgumentException('Erwartet wird eine geprüfte EditorFile.');
+        }
+
+        $base = $this->targetDir((int) $contentId);
+        $target = $this->paths->resolve($base, $file->relativePath());
+
+        $this->filesystem->mkdir(\dirname($target), 0o750);
+        $this->copyLimited($file->sourcePath, $target, $file->maxBytes);
+
+        return $file->relativePath();
     }
 
-    public function cloneContentFile($file, $fromId, $toId): never
+    /**
+     * @param string     $file   Pfad relativ zum Quellordner
+     * @param string|int $fromId Inhalts-ID oder "editor" für den Editor-Ordner
+     * @param int|string $toId   Inhalts-ID
+     */
+    public function cloneContentFile($file, $fromId, $toId): void
     {
-        throw new \LogicException('Editor-Funktionen folgen in Phase 2.');
+        $from = (string) $fromId;
+
+        if ('editor' === $from) {
+            $sourceBase = $this->paths->editorTmp();
+        } elseif (1 === preg_match('/^[1-9]\d{0,9}$/', $from)) {
+            $sourceBase = $this->paths->contentDir((int) $from);
+        } else {
+            throw new UnsafePathException('Ungültige Quelle.');
+        }
+
+        $source = $this->paths->resolve($sourceBase, (string) $file);
+        $target = $this->paths->resolve($this->paths->contentDir((int) $toId), (string) $file);
+
+        if (!self::isContentFile($target) || !is_file($source) || is_link($source) || file_exists($target)) {
+            return;
+        }
+
+        $this->filesystem->mkdir(\dirname($target), 0o750);
+        $this->filesystem->copy($source, $target);
     }
 
-    public function moveContentDirectory($source, $contentId = null): never
+    /**
+     * Übernimmt die Dateien eines entpackten Pakets in den Editor-Ordner (oder einen Inhalt).
+     */
+    public function moveContentDirectory($source, $contentId = null): void
     {
-        throw new \LogicException('Editor-Funktionen folgen in Phase 2.');
+        if (null === $source) {
+            return;
+        }
+
+        $source = $this->paths->assertInside($this->paths->tmp(), (string) $source).'/content';
+
+        if (!is_dir($source)) {
+            return;
+        }
+
+        $target = $this->targetDir((int) $contentId);
+        $this->copyTree($source, $target);
+        $this->filesystem->remove($target.'/content.json');
+    }
+
+    public function contentSize(int $contentId): int
+    {
+        $dir = $this->paths->contentDir($contentId);
+
+        if (!is_dir($dir)) {
+            return 0;
+        }
+
+        $size = 0;
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)) as $item) {
+            if ($item->isFile() && !$item->isLink()) {
+                $size += (int) $item->getSize();
+            }
+        }
+
+        return $size;
+    }
+
+    public static function isContentFile(string $path): bool
+    {
+        static $allowed = null;
+        $allowed ??= array_values(array_diff(
+            explode(' ', \H5PCore::$defaultContentWhitelist),
+            ['swf', 'js', 'css', 'html', 'htm', 'svg', 'xml'],
+        ));
+
+        return \in_array(Path::getExtension($path, true), $allowed, true);
     }
 
     public function getContentFile($file, $contentId): ?string
@@ -270,6 +354,66 @@ final class ContaoFileStorage implements \H5PFileStorage
         $this->filesystem->dumpFile($target, $clean);
 
         return true;
+    }
+
+    private function targetDir(int $contentId): string
+    {
+        if ($contentId < 0) {
+            throw new UnsafePathException('Ungültige Inhalts-ID.');
+        }
+
+        return 0 === $contentId ? $this->paths->editorTmp() : $this->paths->contentDir($contentId);
+    }
+
+    private function copyLimited(string $source, string $target, int $maxBytes): void
+    {
+        $in = fopen($source, 'r');
+
+        if (false === $in) {
+            throw new \RuntimeException('Hochgeladene Datei ist nicht lesbar.');
+        }
+
+        $out = fopen($target, 'x');
+
+        if (false === $out) {
+            fclose($in);
+
+            throw new \RuntimeException('Datei konnte nicht angelegt werden.');
+        }
+
+        $bytes = 0;
+
+        try {
+            while (!feof($in)) {
+                $chunk = fread($in, self::CHUNK);
+
+                if (false === $chunk) {
+                    throw new \RuntimeException('Hochgeladene Datei ist nicht lesbar.');
+                }
+
+                $bytes += \strlen($chunk);
+
+                if ($bytes > $maxBytes) {
+                    throw new FileTooLargeException('Die Datei ist größer als erlaubt.');
+                }
+
+                if (\strlen($chunk) !== fwrite($out, $chunk)) {
+                    throw new \RuntimeException('Datei konnte nicht geschrieben werden.');
+                }
+            }
+        } catch (\Throwable $e) {
+            fclose($out);
+            $out = null;
+            $this->filesystem->remove($target);
+
+            throw $e;
+        } finally {
+            fclose($in);
+
+            if (null !== $out) {
+                fclose($out);
+            }
+        }
     }
 
     private function copyTree(string $source, string $dest): void
