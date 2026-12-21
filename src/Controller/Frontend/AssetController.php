@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\Controller\Frontend;
 
 use Kikmedia\ContaoH5pBundle\H5p\PlayerBuilder;
+use Kikmedia\ContaoH5pBundle\H5p\PlayerStylesheets;
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Kikmedia\ContaoH5pBundle\Security\ContentAccessToken;
 use Kikmedia\ContaoH5pBundle\Security\ExpiredAccessException;
@@ -69,13 +70,14 @@ final class AssetController
 
     private const CORE_DIRS = ['js', 'styles', 'fonts', 'images'];
 
-    private const SCRIPTS = ['h5p-boot.js', 'h5p-storage.js', 'h5p-clear.js'];
+    private const SCRIPTS = ['h5p-boot.js', 'h5p-storage.js', 'h5p-results.js', 'h5p-clear.js'];
 
     public function __construct(
         private readonly StoragePaths $paths,
         private readonly H5pRepository $repository,
         private readonly ContentAccessToken $accessToken,
         private readonly PlayerContentSecurityPolicy $csp,
+        private readonly PlayerStylesheets $stylesheets,
     ) {
     }
 
@@ -167,6 +169,21 @@ final class AssetController
         }
 
         $response = $this->respond(\dirname(__DIR__, 3).'/public/'.$file, true);
+        $response->setPublic();
+        $response->setMaxAge(3600);
+
+        return $response;
+    }
+
+    public function style(string $name): BinaryFileResponse
+    {
+        $file = $this->stylesheets->path($name);
+
+        if (null === $file) {
+            throw new NotFoundHttpException();
+        }
+
+        $response = $this->respond($file, true);
         $response->setPublic();
         $response->setMaxAge(3600);
 

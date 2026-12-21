@@ -6,6 +6,14 @@ contao_h5p_backend_upload:
         _scope: backend
         _token_check: true
 
+contao_h5p_report:
+    path: /_contao-h5p/meldung
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\ReportController
+    methods: [POST]
+    defaults:
+        _scope: frontend
+        _token_check: true
+
 contao_h5p_embed:
     path: /_h5p/embed/{element}
     controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\EmbedController
@@ -52,7 +60,17 @@ contao_h5p_script:
     methods: [GET, HEAD]
     schemes: [https]
     requirements:
-        file: 'h5p-(boot|storage|clear)\.js'
+        file: 'h5p-(boot|storage|results|clear)\.js'
+    defaults:
+        _token_check: true
+
+contao_h5p_style:
+    path: /_h5p/style/{name}.css
+    controller: Kikmedia\ContaoH5pBundle\Controller\Frontend\AssetController::style
+    methods: [GET, HEAD]
+    schemes: [https]
+    requirements:
+        name: '[a-z0-9-]{1,40}'
     defaults:
         _token_check: true
 

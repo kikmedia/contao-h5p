@@ -33,6 +33,8 @@ final class PlayerHostListenerTest extends TestCase
         yield 'Backend auf Subdomain' => ['h5p.example.org', 'https://h5p.example.org/contao', 'contao_backend', 404];
         yield 'Upload auf Subdomain' => ['h5p.example.org', 'https://h5p.example.org/contao/h5p/upload', 'contao_h5p_backend_upload', 404];
         yield 'Upload auf Hauptdomain' => ['h5p.example.org', 'https://www.example.org/contao/h5p/upload', 'contao_h5p_backend_upload', null];
+        yield 'Meldung auf Subdomain' => ['h5p.example.org', 'https://h5p.example.org/_contao-h5p/meldung', 'contao_h5p_report', 404];
+        yield 'Meldung auf Hauptdomain' => ['h5p.example.org', 'https://www.example.org/_contao-h5p/meldung', 'contao_h5p_report', null];
         yield 'Contao-Seite auf Hauptdomain' => ['h5p.example.org', 'https://www.example.org/', 'tl_page.1', null];
         yield 'Ohne Subdomain: Player gesperrt' => [null, 'https://www.example.org/_h5p/embed/1', 'contao_h5p_embed', 404];
         yield 'Ohne Subdomain: Seite normal' => [null, 'https://www.example.org/', 'tl_page.1', null];

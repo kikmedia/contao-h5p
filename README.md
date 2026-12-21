@@ -142,6 +142,49 @@ public function __invoke(OfflineStorageEvent $event): void
   zu löschen, etwa nach dem Abmelden, die Adresse aus `EmbedUrlSigner::clearUrl()` in einem iframe laden (die CSP der Seite muss die H5P-Subdomain unter `frame-src` erlauben). Die Seite meldet
   per `postMessage` `{ type: 'contao-h5p-cleared', ok: true }`. Ohne Netz geht das nicht.
 
+## Zusätzliche Stylesheets im Player
+
+Andere Bundles können eigene Stylesheets in den Player bringen, z. B. größere Antwortfelder. Sie laden nach den
+Stylesheets der Bibliotheken, kommen unter `/_h5p/style/{name}.css` von der H5P-Subdomain und werden offline gespeichert.
+
+```php
+#[AsEventListener]
+public function __invoke(PlayerStylesheetsEvent $event): void
+{
+    $event->add('mein-bundle', \dirname(__DIR__, 2).'/public/player.css');
+}
+```
+
+Name: kleine Buchstaben, Ziffern, Bindestriche (höchstens 40 Zeichen). Datei: lesbare `.css`-Datei, kein Symlink.
+
+## Hinweis bei Störung und Warn-Mails
+
+Meldet sich ein Player nach dem Laden nicht (Fehlerseite, kein Netz, Zertifikat), zeigt `h5p-resizer.js` statt
+des leeren Rahmens „Die Übung ist gerade nicht erreichbar …“ mit „Erneut versuchen“. Dazu löst es am iframe das
+DOM-Ereignis `contao-h5p:unavailable` aus (`detail: { origin, online }`).
+
+Mit einer Adresse unter System → Einstellungen → „Warnungen an“ verschickt das Bundle Warn-Mails:
+
+- stündlich prüft ein Contao-Cronjob, ob `https://<H5P-Subdomain>/_h5p/sw.js` antwortet;
+- Geräte, die einen Player nicht laden konnten, melden das per POST an `/_contao-h5p/meldung` (mit Request-Token).
+
+Höchstens eine Mail pro Stunde. Sie enthält Grund, Seite und Uhrzeit, keine Daten der Besucher. Versand über den
+Contao-Mailer; unter „Absender für Warnungen“ lässt sich ein Mailer-Transport mit eigenem Absender wählen
+(`framework.mailer.transports` und `contao.mailer.transports`), sonst gilt der Standardversand mit der
+Adresse des Systemadministrators.
+
+## Ergebnisse an die Seite melden
+
+`h5p-results.js` meldet der einbettenden Seite das Ergebnis der Hauptübung (keine Teilfragen):
+
+```js
+{ type: 'contao-h5p-result', verb: 'completed' | 'answered', score, max, completed, success, seconds }
+```
+
+Keine Antworten, keine Namen, keine Kennungen. Ziel ist der Origin der Seite, wo der Browser ihn nennt
+(`location.ancestorOrigins`), sonst `'*'`; wer einbetten darf, regelt die CSP (`frame-ancestors`). Beim Empfang
+`event.origin` gegen `data-h5p-origin` und `event.source` gegen das iframe prüfen.
+
 ## Datenschutz: Was im Browser gespeichert wird
 
 Alles liegt nur unter der H5P-Subdomain im Browser der Besucher. Antworten und Fortschritt verlassen den Browser

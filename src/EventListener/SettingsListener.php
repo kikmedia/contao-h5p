@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\EventListener;
 
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
+use Contao\CoreBundle\Mailer\AvailableTransports;
 use Kikmedia\ContaoH5pBundle\H5p\EmbedHost;
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -16,7 +17,17 @@ final class SettingsListener
         private readonly H5pRepository $repository,
         private readonly RequestStack $requestStack,
         private readonly TranslatorInterface $translator,
+        private readonly AvailableTransports $transports,
     ) {
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    #[AsCallback(table: 'tl_settings', target: 'fields.h5pAlertTransport.options')]
+    public function alertTransportOptions(): array
+    {
+        return $this->transports->getTransportOptions();
     }
 
     #[AsCallback(table: 'tl_settings', target: 'fields.h5pEmbedHost.save')]

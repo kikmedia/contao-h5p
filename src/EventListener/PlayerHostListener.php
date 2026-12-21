@@ -29,7 +29,8 @@ final class PlayerHostListener
     {
         $route = (string) $request->attributes->get('_route', '');
 
-        return str_starts_with($route, 'contao_h5p_') && 'contao_h5p_backend_upload' !== $route;
+        // Upload (Backend) und Störungsmeldung laufen auf der Seiten-Domain.
+        return str_starts_with($route, 'contao_h5p_') && !\in_array($route, ['contao_h5p_backend_upload', 'contao_h5p_report'], true);
     }
 
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 40)]

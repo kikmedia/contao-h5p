@@ -19,6 +19,7 @@ final class PlayerBuilder
         private readonly H5pUrls $urls,
         private readonly StoragePaths $paths,
         private readonly ContentFilter $filter,
+        private readonly PlayerStylesheets $stylesheets,
         private readonly string $userDataStorage,
     ) {
     }
@@ -118,11 +119,11 @@ final class PlayerBuilder
         $scripts = array_merge(
             [$this->urls->script('h5p-boot.js')],
             $coreScripts,
-            [$this->urls->script('h5p-storage.js')],
+            [$this->urls->script('h5p-storage.js'), $this->urls->script('h5p-results.js')],
             $core->getAssetsUrls($files['scripts']),
         );
 
-        $styles = array_merge($coreStyles, $core->getAssetsUrls($files['styles']));
+        $styles = array_merge($coreStyles, $core->getAssetsUrls($files['styles']), $this->extraStyles());
 
         return ['integration' => $integration, 'scripts' => $scripts, 'styles' => $styles];
     }
@@ -155,6 +156,20 @@ final class PlayerBuilder
         }
 
         return array_values(array_unique($urls));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extraStyles(): array
+    {
+        $urls = [];
+
+        foreach (array_keys($this->stylesheets->all()) as $name) {
+            $urls[] = $this->urls->route('contao_h5p_style', ['name' => $name]).'?ver='.$this->stylesheets->version($name);
+        }
+
+        return $urls;
     }
 
     public static function coreDir(): string

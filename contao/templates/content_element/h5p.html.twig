@@ -15,6 +15,10 @@
             loading="lazy"
             referrerpolicy="no-referrer"
             data-h5p-origin="{{ player_origin }}"
+            data-h5p-unavailable="{{ 'MSC.h5pUnavailable'|trans({}, 'contao_default') }}"
+            data-h5p-retry="{{ 'MSC.h5pRetry'|trans({}, 'contao_default') }}"
+            data-h5p-report="{{ path('contao_h5p_report') }}"
+            data-h5p-report-token="{{ contao.request_token }}"
             height="400"
         ></iframe>
         {% add "contao_h5p_resizer" to body %}
