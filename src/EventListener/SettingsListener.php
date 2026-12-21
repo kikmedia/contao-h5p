@@ -25,6 +25,21 @@ final class SettingsListener
     /**
      * @return array<string, string>
      */
+    /**
+     * Eine einzelne Adresse aus älteren Versionen als Liste anzeigen, sonst ginge sie beim Speichern verloren.
+     */
+    #[AsCallback(table: 'tl_settings', target: 'fields.h5pAlertEmail.load')]
+    public function loadAlertEmail(mixed $value): mixed
+    {
+        if (\is_string($value) && '' !== $value && !str_starts_with($value, 'a:')) {
+            $all = PlayerAlert::parseRecipients($value);
+
+            return serialize(array_merge($all['valid'], $all['invalid']));
+        }
+
+        return $value;
+    }
+
     #[AsCallback(table: 'tl_settings', target: 'fields.h5pAlertEmail.save')]
     public function validateAlertEmail(mixed $value): string
     {

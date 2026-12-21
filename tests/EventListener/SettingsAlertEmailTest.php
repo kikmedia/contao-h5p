@@ -21,6 +21,13 @@ final class SettingsAlertEmailTest extends TestCase
         $this->assertSame('', $this->listener()->validateAlertEmail(''));
     }
 
+    public function testShowsOldSingleAddressAsList(): void
+    {
+        $this->assertSame(serialize(['team@example.org']), $this->listener()->loadAlertEmail('team@example.org'));
+        $this->assertSame(serialize(['a@example.org']), $this->listener()->loadAlertEmail(serialize(['a@example.org'])));
+        $this->assertSame('', $this->listener()->loadAlertEmail(''));
+    }
+
     public function testRejectsInvalidAddresses(): void
     {
         $this->expectExceptionMessage('tl_settings.h5pAlertEmailInvalid:kaputt');
