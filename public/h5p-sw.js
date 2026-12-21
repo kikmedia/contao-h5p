@@ -13,7 +13,27 @@ function isOurs(url) {
     return url.pathname.indexOf(SCOPE) === 0
         && url.pathname.indexOf(SCOPE + 'manifest/') !== 0
         && url.pathname !== SCOPE + 'clear'
-        && url.pathname !== SCOPE + 'sw.js';
+        && url.pathname !== SCOPE + 'sw.js'
+        && url.pathname.indexOf(SCOPE + '__') !== 0;
+}
+
+// Merkt sich je Inhalt die Offline-Version; ändert sie sich, werden alle Kopien des Inhalts verworfen.
+function checkVersion(cache, id, version) {
+    if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(version) || version < 0) {
+        return Promise.resolve();
+    }
+
+    var key = self.location.origin + SCOPE + '__version/' + id;
+
+    return cache.match(key).then(function (hit) {
+        return hit ? hit.text() : null;
+    }).then(function (stored) {
+        var purge = stored !== null && stored !== String(version) ? purgeContent(cache, String(id)) : Promise.resolve();
+
+        return purge.then(function () {
+            return cache.put(key, new Response(String(version)));
+        });
+    });
 }
 
 function isContent(url) {
@@ -193,10 +213,14 @@ self.addEventListener('message', function (event) {
 
     var port = event.ports && event.ports[0];
 
-    event.waitUntil(precache(urls, function (message) {
-        if (port) {
-            port.postMessage(message);
-        }
+    event.waitUntil(caches.open(CACHE).then(function (cache) {
+        return checkVersion(cache, data.contentId, data.contentVersion);
+    }).then(function () {
+        return precache(urls, function (message) {
+            if (port) {
+                port.postMessage(message);
+            }
+        });
     }));
 });
 

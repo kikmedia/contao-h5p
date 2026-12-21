@@ -181,22 +181,26 @@ final class ContaoFileStorage implements \H5PFileStorage
 
     /**
      * Übernimmt die Dateien eines entpackten Pakets in den Editor-Ordner (oder einen Inhalt).
+     *
+     * @return null wie H5PDefaultStorage
      */
-    public function moveContentDirectory($source, $contentId = null): void
+    public function moveContentDirectory($source, $contentId = null) // @phpstan-ignore method.childReturnType
     {
         if (null === $source) {
-            return;
+            return null;
         }
 
         $source = $this->paths->assertInside($this->paths->tmp(), (string) $source).'/content';
 
         if (!is_dir($source)) {
-            return;
+            return null;
         }
 
         $target = $this->targetDir((int) $contentId);
         $this->copyTree($source, $target);
         $this->filesystem->remove($target.'/content.json');
+
+        return null;
     }
 
     public function contentSize(int $contentId): int
