@@ -108,7 +108,7 @@
                     type: 'contao-h5p-precache',
                     urls: urls,
                     contentId: config.contentId,
-                    contentVersion: Number.isInteger(data.contentVersion) ? data.contentVersion : null
+                    contentVersion: Number.isInteger(data.contentVersion) && data.contentId === config.contentId ? data.contentVersion : null
                 }, [channel.port2]);
             })
             .catch(function () {

@@ -170,4 +170,28 @@ final class ContaoFileStorageEditorTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         new EditorFile('script', 'a.js', $this->upload, 100);
     }
+
+    public function testEditorFileRejectsActiveContent(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new EditorFile('file', 'a.html', $this->upload, 100);
+    }
+
+    public function testCloneRejectsInvalidTarget(): void
+    {
+        $this->expectException(UnsafePathException::class);
+        (new ContaoFileStorage(new StoragePaths($this->root)))->cloneContentFile('images/a.png', 'editor', 0);
+    }
+
+    public function testMoveSkipsActiveContent(): void
+    {
+        $paths = new StoragePaths($this->root);
+        $storage = new ContaoFileStorage($paths);
+        $tmp = $storage->getTmpPath();
+        (new Filesystem())->dumpFile($tmp.'/content/x.html', '<script>');
+
+        $storage->moveContentDirectory($tmp);
+
+        $this->assertFileDoesNotExist($paths->editorTmp().'/x.html');
+    }
 }

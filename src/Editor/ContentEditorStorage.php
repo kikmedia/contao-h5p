@@ -99,6 +99,10 @@ final class ContentEditorStorage implements EditorStorageInterface
 
     public function deleteContent(int $contentId): void
     {
+        if ($this->repository->countElementsUsingContent($contentId) > 0) {
+            throw new InvalidContentException('Der Inhalt wird noch in Elementen verwendet.');
+        }
+
         $this->repository->deleteContent($contentId);
         (new ContaoFileStorage($this->paths))->deleteContent(['id' => $contentId]);
     }

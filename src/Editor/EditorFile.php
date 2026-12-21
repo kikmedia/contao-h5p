@@ -25,6 +25,10 @@ final class EditorFile
             throw new \InvalidArgumentException('Ungültiger Dateiname.');
         }
 
+        if (!\Kikmedia\ContaoH5pBundle\H5p\ContaoFileStorage::isContentFile($name)) {
+            throw new \InvalidArgumentException('Dateityp ist für Inhalte nicht erlaubt.');
+        }
+
         if ($maxBytes < 1) {
             throw new \InvalidArgumentException('Ungültige Größengrenze.');
         }

@@ -168,6 +168,10 @@ final class ContaoFileStorage implements \H5PFileStorage
             throw new UnsafePathException('Ungültige Quelle.');
         }
 
+        if ((int) $toId < 1) {
+            throw new UnsafePathException('Ungültiges Ziel.');
+        }
+
         $source = $this->paths->resolve($sourceBase, (string) $file);
         $target = $this->paths->resolve($this->paths->contentDir((int) $toId), (string) $file);
 
@@ -197,7 +201,7 @@ final class ContaoFileStorage implements \H5PFileStorage
         }
 
         $target = $this->targetDir((int) $contentId);
-        $this->copyTree($source, $target);
+        $this->copyTree($source, $target, true);
         $this->filesystem->remove($target.'/content.json');
 
         return null;
@@ -420,7 +424,7 @@ final class ContaoFileStorage implements \H5PFileStorage
         }
     }
 
-    private function copyTree(string $source, string $dest): void
+    private function copyTree(string $source, string $dest, bool $contentFilesOnly = false): void
     {
         $this->filesystem->mkdir($dest, 0o750);
 
@@ -444,6 +448,8 @@ final class ContaoFileStorage implements \H5PFileStorage
 
             if ($item->isDir()) {
                 $this->filesystem->mkdir($target, 0o750);
+            } elseif ($contentFilesOnly && !self::isContentFile($target)) {
+                continue;
             } else {
                 $this->filesystem->copy($item->getPathname(), $target, true);
             }
