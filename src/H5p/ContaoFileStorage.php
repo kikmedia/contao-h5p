@@ -275,7 +275,10 @@ final class ContaoFileStorage implements \H5PFileStorage
         return is_file($path);
     }
 
-    public function getUpgradeScript($machineName, $majorVersion, $minorVersion): ?string
+    /**
+     * h5p-editor ruft das mit dem Bibliotheks-Array statt drei Werten auf. Upgrades bieten wir nicht an.
+     */
+    public function getUpgradeScript($machineName, $majorVersion = null, $minorVersion = null): ?string
     {
         return null;
     }
