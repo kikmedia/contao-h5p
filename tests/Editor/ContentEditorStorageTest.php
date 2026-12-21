@@ -49,6 +49,7 @@ final class ContentEditorStorageTest extends TestCase
         $this->db->executeStatement("CREATE TABLE tl_h5p_content (id INTEGER PRIMARY KEY, tstamp INTEGER, createdAt INTEGER, author INTEGER, title TEXT, slug TEXT DEFAULT '', libraryId INTEGER, parameters TEXT, filtered TEXT, metadata TEXT, embedType TEXT, language TEXT, showFrame INTEGER DEFAULT 0, showCopyright INTEGER DEFAULT 1, published INTEGER DEFAULT 0, offlineVersion INTEGER DEFAULT 0)");
         $this->db->executeStatement('CREATE TABLE tl_h5p_content_library (id INTEGER PRIMARY KEY, contentId INTEGER, libraryId INTEGER, dependencyType TEXT, weight INTEGER, dropCss INTEGER)');
         $this->db->executeStatement('CREATE TABLE tl_h5p_option (name TEXT PRIMARY KEY, value TEXT)');
+        $this->db->executeStatement('CREATE TABLE tl_content (id INTEGER PRIMARY KEY, type TEXT, h5pContent INTEGER)');
 
         $semantics = json_encode([
             ['name' => 'question', 'type' => 'text', 'widget' => 'html', 'tags' => ['p', 'strong']],
@@ -208,6 +209,16 @@ final class ContentEditorStorageTest extends TestCase
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM tl_h5p_content'));
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM tl_h5p_content_library'));
         $this->assertDirectoryDoesNotExist($this->root.'/content/'.$id);
+    }
+
+    public function testKeepsContentUsedByElements(): void
+    {
+        $storage = $this->storage();
+        $id = $storage->saveContent(null, 'H5P.TrueFalse 1.8', '{}', [], 'T');
+        $this->db->insert('tl_content', ['type' => 'h5p', 'h5pContent' => $id]);
+
+        $this->expectException(InvalidContentException::class);
+        $storage->deleteContent($id);
     }
 
     private function storage(): ContentEditorStorage
