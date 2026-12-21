@@ -6,6 +6,7 @@ namespace Kikmedia\ContaoH5pBundle\EventListener;
 
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\CoreBundle\Mailer\AvailableTransports;
+use Kikmedia\ContaoH5pBundle\Alert\PlayerAlert;
 use Kikmedia\ContaoH5pBundle\H5p\EmbedHost;
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,6 +25,22 @@ final class SettingsListener
     /**
      * @return array<string, string>
      */
+    #[AsCallback(table: 'tl_settings', target: 'fields.h5pAlertEmail.save')]
+    public function validateAlertEmail(mixed $value): string
+    {
+        $parsed = PlayerAlert::parseRecipients($value);
+
+        if ([] !== $parsed['invalid']) {
+            throw new \RuntimeException($this->translator->trans('tl_settings.h5pAlertEmailInvalid', ['%s' => implode(', ', array_map(static fn (string $a): string => mb_substr($a, 0, 80), $parsed['invalid']))], 'contao_tl_settings'));
+        }
+
+        if (\count($parsed['valid']) > PlayerAlert::MAX_RECIPIENTS) {
+            throw new \RuntimeException($this->translator->trans('tl_settings.h5pAlertEmailTooMany', ['%s' => PlayerAlert::MAX_RECIPIENTS], 'contao_tl_settings'));
+        }
+
+        return [] === $parsed['valid'] ? '' : serialize($parsed['valid']);
+    }
+
     #[AsCallback(table: 'tl_settings', target: 'fields.h5pAlertTransport.options')]
     public function alertTransportOptions(): array
     {

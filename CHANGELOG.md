@@ -15,7 +15,7 @@ Erste Fassung für Contao 5.7 LTS und 6.x:
 - Ereignis `OfflineStorageEvent`: Andere Bundles können erlauben, dass geschützte Inhalte offline verfügbar sind (Standard: nein)
 - Ereignis `PlayerStylesheetsEvent`: Andere Bundles können eigene Stylesheets in den Player bringen, auch offline
 - Hinweis „Die Übung ist gerade nicht erreichbar“ mit „Erneut versuchen“ statt eines leeren Rahmens
-- Warn-Mails an eine Adresse aus den Einstellungen (stündliche Prüfung und Meldungen der Geräte), höchstens eine pro Stunde, Absender wählbar
+- Warn-Mails an eine oder mehrere Adressen aus den Einstellungen (eine je Zeile) (stündliche Prüfung und Meldungen der Geräte), höchstens eine pro Stunde, Absender wählbar
 - Player meldet der Seite Punkte, „erledigt“ und Dauer der Hauptübung (`contao-h5p-result`)
 - Behoben: Abgelaufene Adressen oder Cookies löschen die Offline-Kopie nicht mehr (z. B. bei schwachem Netz)
 - Signierte Seite zum Löschen aller gespeicherten Inhalte im Browser (`EmbedUrlSigner::clearUrl()`)

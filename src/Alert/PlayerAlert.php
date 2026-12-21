@@ -23,6 +23,8 @@ class PlayerAlert
 {
     public const PAUSE = 3600;
 
+    public const MAX_RECIPIENTS = 20;
+
     private const CACHE_KEY = 'contao_h5p_alert_sent';
 
     public function __construct(
@@ -34,11 +36,49 @@ class PlayerAlert
     ) {
     }
 
-    public function recipient(): string|null
+    /**
+     * Zerlegt die Einstellung (Liste mit einer Adresse je Zeile, serialisiert oder als Text) in gültige und ungültige Adressen.
+     *
+     * @return array{valid: list<string>, invalid: list<string>}
+     */
+    public static function parseRecipients(mixed $value): array
     {
-        $address = trim((string) $this->setting('h5pAlertEmail'));
+        if (\is_string($value) && str_starts_with($value, 'a:')) {
+            $value = @unserialize($value, ['allowed_classes' => false]);
+        }
 
-        return '' !== $address && false !== filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : null;
+        $lines = \is_array($value)
+            ? array_filter($value, \is_string(...))
+            : (preg_split('/[\s,;]+/', (string) $value) ?: []);
+
+        $valid = [];
+        $invalid = [];
+
+        foreach ($lines as $line) {
+            $address = trim($line);
+
+            if ('' === $address) {
+                continue;
+            }
+
+            if (false !== filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                $valid[strtolower($address)] ??= $address;
+            } else {
+                $invalid[] = $address;
+            }
+        }
+
+        return ['valid' => array_values($valid), 'invalid' => $invalid];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function recipients(): array
+    {
+        $valid = self::parseRecipients($this->setting('h5pAlertEmail'))['valid'];
+
+        return \array_slice($valid, 0, self::MAX_RECIPIENTS);
     }
 
     /**
@@ -48,9 +88,9 @@ class PlayerAlert
      */
     public function send(string $reason, array $details = []): bool
     {
-        $recipient = $this->recipient();
+        $recipients = $this->recipients();
 
-        if (null === $recipient) {
+        if ([] === $recipients) {
             return false;
         }
 
@@ -61,7 +101,7 @@ class PlayerAlert
         }
 
         $email = (new Email())
-            ->to($recipient)
+            ->to(...$recipients)
             ->subject('H5P-Übungen gestört: '.self::line($reason, 80))
             ->text($this->body($reason, $details))
         ;

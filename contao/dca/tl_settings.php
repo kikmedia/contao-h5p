@@ -10,8 +10,8 @@ $GLOBALS['TL_DCA']['tl_settings']['fields']['h5pEmbedHost'] = [
 ];
 
 $GLOBALS['TL_DCA']['tl_settings']['fields']['h5pAlertEmail'] = [
-    'inputType' => 'text',
-    'eval' => ['rgxp' => 'email', 'maxlength' => 255, 'decodeEntities' => true, 'tl_class' => 'w50 clr'],
+    'inputType' => 'listWizard',
+    'eval' => ['rgxp' => 'email', 'maxlength' => 255, 'decodeEntities' => true, 'allowHtml' => false, 'tl_class' => 'w50 clr'],
 ];
 
 $GLOBALS['TL_DCA']['tl_settings']['fields']['h5pAlertTransport'] = [

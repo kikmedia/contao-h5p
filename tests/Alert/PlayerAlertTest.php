@@ -48,6 +48,28 @@ final class PlayerAlertTest extends TestCase
         $this->assertFalse($email->getHeaders()->has('X-Transport'));
     }
 
+    public function testSendsToSeveralAddressesOnePerLine(): void
+    {
+        $this->alert(['h5pAlertEmail' => serialize(['team@example.org', ' leitung@example.org ', '', 'Team@example.org'])])->send('Fehler');
+
+        $this->assertSame(['team@example.org', 'leitung@example.org'], array_map(static fn ($a) => $a->getAddress(), $this->sent[0]->getTo()));
+    }
+
+    public function testParsesRecipients(): void
+    {
+        $this->assertSame(
+            ['valid' => ['a@example.org', 'b@example.org'], 'invalid' => ['kaputt', 'x@y@z']],
+            PlayerAlert::parseRecipients("a@example.org\nkaputt\n\nb@example.org; x@y@z"),
+        );
+    }
+
+    public function testAcceptsOldSingleAddress(): void
+    {
+        $this->alert(['h5pAlertEmail' => 'team@example.org'])->send('Fehler');
+
+        $this->assertSame('team@example.org', $this->sent[0]->getTo()[0]->getAddress());
+    }
+
     public function testUsesChosenTransport(): void
     {
         $this->alert(['h5pAlertEmail' => 'team@example.org', 'h5pAlertTransport' => 'verein'])->send('Fehler');

@@ -28,7 +28,7 @@ final class PlayerHealthCron
     {
         $host = $this->embedHost->get();
 
-        if (null === $host || null === $this->alert->recipient()) {
+        if (null === $host || [] === $this->alert->recipients()) {
             return;
         }
 

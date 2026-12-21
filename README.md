@@ -163,7 +163,7 @@ Meldet sich ein Player nach dem Laden nicht (Fehlerseite, kein Netz, Zertifikat)
 des leeren Rahmens „Die Übung ist gerade nicht erreichbar …“ mit „Erneut versuchen“. Dazu löst es am iframe das
 DOM-Ereignis `contao-h5p:unavailable` aus (`detail: { origin, online }`).
 
-Mit einer Adresse unter System → Einstellungen → „Warnungen an“ verschickt das Bundle Warn-Mails:
+Mit Adressen unter System → Einstellungen → „Warnungen an“ (eine je Zeile, höchstens 20) verschickt das Bundle Warn-Mails:
 
 - stündlich prüft ein Contao-Cronjob, ob `https://<H5P-Subdomain>/_h5p/sw.js` antwortet;
 - Geräte, die einen Player nicht laden konnten, melden das per POST an `/_contao-h5p/meldung` (mit Request-Token).
