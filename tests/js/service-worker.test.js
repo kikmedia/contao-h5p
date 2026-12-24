@@ -32,12 +32,12 @@ function worker(network) {
 
     return {
         store,
-        async precache(urls) {
+        async precache(urls, extra = {}) {
             const pending = [];
             const reports = [];
             listeners.message({
                 origin: ORIGIN,
-                data: { type: 'contao-h5p-precache', urls },
+                data: Object.assign({ type: 'contao-h5p-precache', urls }, extra),
                 ports: [{ postMessage: (message) => reports.push(message) }],
                 waitUntil: (p) => pending.push(p),
             });
@@ -158,4 +158,26 @@ test('entzogen: Kopie wird gelöscht', async () => {
 
     assert.equal((await w.request(EMBED + '?r=1')).status, 403);
     assert.equal(w.store.size, 0);
+});
+
+test('neue Inhaltsversion verwirft alte Kopien des Inhalts', async () => {
+    const w = worker(async () => new Response('neu'));
+    await w.precache([AUDIO], { contentId: 7, contentVersion: 1 });
+    w.store.set(ORIGIN + '/_h5p/files/content/7/images/alt.png', new Response('alt'));
+    w.store.set(ORIGIN + '/_h5p/files/content/77/b.mp3', copy());
+
+    await w.precache([AUDIO], { contentId: 7, contentVersion: 1 });
+    assert.ok(w.store.has(ORIGIN + '/_h5p/files/content/7/images/alt.png'));
+
+    await w.precache([AUDIO], { contentId: 7, contentVersion: 2 });
+    assert.ok(!w.store.has(ORIGIN + '/_h5p/files/content/7/images/alt.png'));
+    assert.ok(w.store.has(ORIGIN + '/_h5p/files/content/77/b.mp3'));
+    assert.equal(await (await w.store.get(AUDIO)).text(), 'neu');
+});
+
+test('Version ohne gültige Inhalts-ID wird ignoriert', async () => {
+    const w = worker(async () => new Response('x'));
+    await w.precache([AUDIO], { contentId: '7/../8', contentVersion: 2 });
+
+    assert.deepEqual([...w.store.keys()], [AUDIO]);
 });

@@ -328,6 +328,11 @@ final class H5pRepository
         );
     }
 
+    public function increaseOfflineVersion(int $contentId): void
+    {
+        $this->connection->executeStatement('UPDATE tl_h5p_content SET offlineVersion = offlineVersion + 1 WHERE id = ?', [$contentId]);
+    }
+
     public function unpublishContent(int $contentId): void
     {
         $this->connection->update('tl_h5p_content', ['published' => 0, 'filtered' => null], ['id' => $contentId]);

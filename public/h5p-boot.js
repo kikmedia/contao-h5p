@@ -104,7 +104,12 @@
                 channel.port1.onmessage = function (event) {
                     report(event.data);
                 };
-                registration.active.postMessage({ type: 'contao-h5p-precache', urls: urls }, [channel.port2]);
+                registration.active.postMessage({
+                    type: 'contao-h5p-precache',
+                    urls: urls,
+                    contentId: config.contentId,
+                    contentVersion: Number.isInteger(data.contentVersion) && data.contentId === config.contentId ? data.contentVersion : null
+                }, [channel.port2]);
             })
             .catch(function () {
                 report({ state: 'failed' });

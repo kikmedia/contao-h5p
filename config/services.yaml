@@ -17,7 +17,9 @@ services:
         exclude:
             - '../src/ContaoH5pBundle.php'
             - '../src/ContaoManager/'
-            - '../src/Editor/'
+            - '../src/Editor/EditorFile.php'
+            - '../src/Editor/FileTooLargeException.php'
+            - '../src/Editor/InvalidContentException.php'
             - '../src/Event/'
             - '../src/H5p/ContentValidator.php'
             - '../src/H5p/ContentTitle.php'
@@ -26,6 +28,8 @@ services:
             - '../src/H5p/EmbedHostMissingException.php'
             - '../src/Package/ImportResult.php'
             - '../src/Storage/UnsafePathException.php'
+
+    Kikmedia\ContaoH5pBundle\Editor\EditorStorageInterface: '@Kikmedia\ContaoH5pBundle\Editor\ContentEditorStorage'
 
     Kikmedia\ContaoH5pBundle\Controller\:
         resource: '../src/Controller/'
