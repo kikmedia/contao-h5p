@@ -39,7 +39,7 @@
     },
     "require-dev": {
         "contao/manager-plugin": "^2.13",
-        "phpunit/phpunit": "^11.5",
+        "phpunit/phpunit": "^13.5",
         "phpstan/phpstan": "^2.1"
     },
     "conflict": {
