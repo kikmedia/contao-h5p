@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }} / Contao ${{ matrix.contao }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            contao: '5.7.*'
+            phpstan: true
+          - php: '8.4'
+            contao: '6.0.*'
+            phpstan: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, gd, intl, json, mbstring, zip
+          coverage: none
+          tools: composer:v2
+      - name: composer validate
+        run: composer validate --strict --no-check-lock
+      - name: PHP-Lint
+        run: find src tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Abhängigkeiten installieren
+        env:
+          CONTAO: ${{ matrix.contao }}
+        run: |
+          composer require --no-update --no-interaction "contao/core-bundle:$CONTAO"
+          composer update --no-interaction --no-progress --prefer-dist
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+      - name: PHPStan
+        if: matrix.phpstan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  js:
+    name: JavaScript-Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: node --test
+        run: node --test tests/js/*.test.js

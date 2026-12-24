@@ -1,0 +1,295 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Contao\\ContentModel\:\:\$h5pContent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Controller/ContentElement/H5pController.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\EventListener\\SettingsListener\:\:alertTransportOptions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/EventListener/SettingsListener.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:cacheAssets\(\) has parameter \$files with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:deleteCachedAssets\(\) has parameter \$keys with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:deleteContent\(\) has parameter \$content with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:deleteLibrary\(\) has parameter \$library with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:exportLibrary\(\) has parameter \$library with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:getCachedAssets\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:saveContent\(\) has parameter \$content with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:saveLibrary\(\) has parameter \$library with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Parameter \$file of method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoFileStorage\:\:saveFile\(\) has invalid type H5peditorFile\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/H5p/ContaoFileStorage.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:afterExportCreated\(\) has parameter \$content with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:afterExportCreated\(\) has parameter \$filename with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:alterLibrarySemantics\(\) has parameter \$semantics with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:clearFilteredParameters\(\) has parameter \$library_ids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:deleteCachedAssets\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:fetchExternalData\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:fetchExternalData\(\) has parameter \$files with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:fetchExternalData\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getLibraryConfig\(\) has parameter \$libraries with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getLibraryConfig\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getLibraryContentCount\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getLibraryStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getLibraryUsage\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getNumContent\(\) has parameter \$skip with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getPlatformInfo\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:hasPermission\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:hasPermission\(\) has parameter \$permission with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:insertContent\(\) has parameter \$content with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:libraryHasUpgrade\(\) has parameter \$library with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:loadAddons\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:loadContent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:loadContentDependencies\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:loadLibraries\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:loadLibrary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:saveCachedAssets\(\) has parameter \$libraries with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:saveLibraryDependencies\(\) has parameter \$dependencies with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:saveLibraryUsage\(\) has parameter \$librariesInUse with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:t\(\) has parameter \$replacements with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:updateContent\(\) has parameter \$content with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:updateContentFields\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Return type \(null\) of method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:fetchExternalData\(\) should be compatible with return type \(array\|string\) of method H5PFrameworkInterface\:\:fetchExternalData\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Return type \(string\) of method Kikmedia\\ContaoH5pBundle\\H5p\\ContaoH5pFramework\:\:getContentHubMetadataCache\(\) should be compatible with return type \(JsonSerializable\) of method H5PFrameworkInterface\:\:getContentHubMetadataCache\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: src/H5p/ContaoH5pFramework.php
+
+		-
+			message: '#^Parameter \#1 \$content of method Kikmedia\\ContaoH5pBundle\\H5p\\ContentFilter\:\:filter\(\) expects array\<string, mixed\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/H5p/PlayerBuilder.php
+
+		-
+			message: '#^Parameter \#2 \$type of method H5PCore\:\:loadContentDependencies\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/H5p/PlayerBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$content of method H5PStorage\:\:savePackage\(\) expects null, array\<string, array\<string, mixed\>\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Package/PackageImporter.php
+
+		-
+			message: '#^Parameter \#1 \$content of method Kikmedia\\ContaoH5pBundle\\H5p\\ContentFilter\:\:filter\(\) expects array\<string, mixed\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Package/PackageImporter.php
+
+		-
+			message: '#^Property Kikmedia\\ContaoH5pBundle\\Package\\PackageImporter\:\:\$paths is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Package/PackageImporter.php
+
+		-
+			message: '#^Method Kikmedia\\ContaoH5pBundle\\Repository\\H5pRepository\:\:countContentPerLibrary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/H5pRepository.php
