@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\Controller\Frontend;
 
 use Kikmedia\ContaoH5pBundle\H5p\PlayerBuilder;
+use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Kikmedia\ContaoH5pBundle\Security\EmbedUrlSigner;
 use Kikmedia\ContaoH5pBundle\Security\PlayerContentSecurityPolicy;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,6 +19,7 @@ final class ManifestController
         private readonly PlayerBuilder $builder,
         private readonly EmbedUrlSigner $signer,
         private readonly PlayerContentSecurityPolicy $csp,
+        private readonly H5pRepository $repository,
     ) {
     }
 
@@ -37,7 +39,13 @@ final class ManifestController
 
         $urls = $this->builder->offlineUrls($content, $this->signer->embedUrl($element, $checked['restricted'], true));
 
-        $response = new JsonResponse(['version' => 1, 'urls' => $urls]);
+        $row = $this->repository->findContentWithLibrary($checked['contentId']) ?? [];
+        $response = new JsonResponse([
+            'version' => 1,
+            'contentId' => $checked['contentId'],
+            'contentVersion' => (int) ($row['offlineVersion'] ?? 0),
+            'urls' => $urls,
+        ]);
         $response->setEncodingOptions(JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

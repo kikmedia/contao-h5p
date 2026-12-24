@@ -115,6 +115,9 @@ $GLOBALS['TL_DCA']['tl_h5p_content'] = [
             'eval' => ['tl_class' => 'w50'],
             'sql' => ['type' => 'boolean', 'default' => true],
         ],
+        'offlineVersion' => [
+            'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
+        ],
         'published' => [
             'toggle' => true,
             'filter' => true,
