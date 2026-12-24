@@ -20,7 +20,7 @@ Erste Fassung für Contao 5.7 LTS und 6.x:
 - Behoben: Abgelaufene Adressen oder Cookies löschen die Offline-Kopie nicht mehr (z. B. bei schwachem Netz)
 - Signierte Seite zum Löschen aller gespeicherten Inhalte im Browser (`EmbedUrlSigner::clearUrl()`)
 - Konsolenbefehl `contao-h5p:import` zum Einspielen mehrerer Pakete
-- Andockstellen für einen Backend-Editor: Rechte „H5P-Inhalte bearbeiten/anlegen/löschen“ an Benutzern und Gruppen (`H5pEditorVoter`), `EditorStorageInterface` mit Dateiablage für Editor-Uploads (`saveFile`, `cloneContentFile`, `moveContentDirectory`), Ereignisse `ContentSavedEvent` und `EditorAssetsEvent`
+- Andockstellen für einen Backend-Editor: Rechteprüfung `H5pEditorVoter` (das Feld an Benutzern und Gruppen bringt erst ein Editor-Bundle mit), `EditorStorageInterface` mit Dateiablage für Editor-Uploads (`saveFile`, `cloneContentFile`, `moveContentDirectory`), Ereignisse `ContentSavedEvent` und `EditorAssetsEvent`
 - Offline-Kopien merken, wenn ein Inhalt geändert wurde (`offlineVersion`, Manifest liefert `contentVersion`), und laden ihn neu
 - Behoben: `getUpgradeScript()` akzeptiert den Aufruf aus h5p-editor mit einem Bibliotheks-Array
 - Getestet mit Contao 5.7.19 und 6.0.9 in Chrome, Firefox und Safari (WebKit)

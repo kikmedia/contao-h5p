@@ -11,5 +11,8 @@ final class H5pPermissions
      */
     public const EDIT_CONTENT = 'contao_h5p.edit_content';
 
+    /**
+     * Das Feld bringt das Editor-Bundle mit. Ohne Feld haben nur Admins das Recht.
+     */
     public const USER_FIELD = 'contao_user.h5p_permissions';
 }

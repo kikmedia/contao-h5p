@@ -9,5 +9,3 @@ $GLOBALS['BE_MOD']['content']['h5p'] = [
 $GLOBALS['BE_MOD']['system']['h5p_libraries'] = [
     'tables' => ['tl_h5p_library'],
 ];
-
-$GLOBALS['TL_PERMISSIONS'][] = 'h5p_permissions';
