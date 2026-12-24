@@ -63,6 +63,11 @@
             iframe.style.width = '100%';
             recovered(iframe);
 
+            if (iframe.getAttribute('data-h5p-state') !== 'ready') {
+                iframe.setAttribute('data-h5p-state', 'ready');
+                emit(iframe, 'contao-h5p:ready', { origin: event.origin }, false);
+            }
+
             if (ready.indexOf(iframe) === -1) {
                 ready.push(iframe);
             }
@@ -95,6 +100,30 @@
         });
     });
 
+    function emit(iframe, name, detail, cancelable) {
+        var event;
+
+        try {
+            event = new CustomEvent(name, { bubbles: true, cancelable: cancelable, detail: detail });
+        } catch (e) {
+            event = document.createEvent('CustomEvent');
+            event.initCustomEvent(name, true, cancelable, detail);
+        }
+
+        return iframe.dispatchEvent(event);
+    }
+
+    // Die Signatur der Player-Adresse ist abgelaufen (etwa bei einer gespeicherten Seite); dann hilft nur eine neue Seite.
+    function expired(iframe) {
+        try {
+            var expiration = Number(new URL(iframe.src).searchParams.get('_expiration'));
+
+            return expiration > 0 && expiration * 1000 <= Date.now();
+        } catch (e) {
+            return false;
+        }
+    }
+
     function state(iframe) {
         for (var i = 0; i < watch.length; i++) {
             if (watch[i].iframe === iframe) {
@@ -102,7 +131,7 @@
             }
         }
 
-        var entry = { iframe: iframe, timer: 0, notice: null, greeted: false };
+        var entry = { iframe: iframe, timer: 0, notice: null, greeted: false, loaded: false };
         watch.push(entry);
 
         return entry;
@@ -149,8 +178,22 @@
             button.className = 'h5p-unavailable__retry';
             button.textContent = iframe.getAttribute('data-h5p-retry') || 'Erneut versuchen';
             button.addEventListener('click', function () {
+                var stale = expired(iframe);
+
+                // Die einbettende Seite kann das Neuladen selbst übernehmen (preventDefault).
+                if (!emit(iframe, 'contao-h5p:retry', { expired: stale }, true)) {
+                    return;
+                }
+
+                if (stale) {
+                    window.location.reload();
+
+                    return;
+                }
+
                 notice.hidden = true;
                 iframe.hidden = false;
+                iframe.setAttribute('data-h5p-state', 'loading');
                 arm(iframe, LOAD_TIMEOUT);
                 iframe.src = iframe.src;
             });
@@ -162,19 +205,12 @@
         }
 
         iframe.hidden = true;
+        iframe.setAttribute('data-h5p-state', 'unavailable');
         entry.notice.hidden = false;
 
         var detail = { origin: expectedOrigin(iframe), online: navigator.onLine !== false };
-        var event;
 
-        try {
-            event = new CustomEvent('contao-h5p:unavailable', { bubbles: true, detail: detail });
-        } catch (e) {
-            event = document.createEvent('CustomEvent');
-            event.initCustomEvent('contao-h5p:unavailable', true, false, detail);
-        }
-
-        iframe.dispatchEvent(event);
+        emit(iframe, 'contao-h5p:unavailable', detail, false);
         report(iframe, detail);
     }
 
@@ -223,7 +259,8 @@
             if (entries.some(function (entry) { return entry.isIntersecting; })) {
                 observer.disconnect();
 
-                if (!state(iframe).greeted) {
+                // Hat der Rahmen schon geladen (etwa eine Fehlerseite), läuft bereits die kurze Frist.
+                if (!state(iframe).greeted && !state(iframe).loaded) {
                     arm(iframe, LOAD_TIMEOUT);
                 }
             }
@@ -236,12 +273,19 @@
         players().forEach(function (iframe) {
             iframe.style.width = '100%';
             iframe.style.border = '0';
+            iframe.setAttribute('data-h5p-state', 'loading');
             iframe.addEventListener('load', function () {
                 // Ein laufender Player beantwortet „ready“ mit „hello“, auch nach einem Neuladen.
+                state(iframe).loaded = true;
                 arm(iframe, HELLO_TIMEOUT);
                 send(iframe, 'ready');
             });
-            send(iframe, 'ready');
+
+            // Nur an einen schon geladenen Player senden; solange about:blank drin ist, warnt der Browser sonst.
+            if (iframe.contentDocument === null) {
+                send(iframe, 'ready');
+            }
+
             observe(iframe);
         });
     }
