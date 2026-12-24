@@ -32,19 +32,19 @@ final class H5pEditorVoterTest extends TestCase
 
     public function testDeniesNonBackendUser(): void
     {
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn(null);
 
-        $voter = new H5pEditorVoter($this->createMock(AccessDecisionManagerInterface::class));
+        $voter = new H5pEditorVoter($this->createStub(AccessDecisionManagerInterface::class));
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, null, [H5pPermissions::EDIT_CONTENT]));
     }
 
     public function testAbstainsOnOtherAttributes(): void
     {
-        $voter = new H5pEditorVoter($this->createMock(AccessDecisionManagerInterface::class));
+        $voter = new H5pEditorVoter($this->createStub(AccessDecisionManagerInterface::class));
 
-        $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($this->createMock(TokenInterface::class), null, ['ROLE_ADMIN']));
+        $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($this->createStub(TokenInterface::class), null, ['ROLE_ADMIN']));
     }
 
     public function testRejectsInvalidSubject(): void
@@ -54,11 +54,11 @@ final class H5pEditorVoterTest extends TestCase
 
     private function vote(bool $module, bool $edit, mixed $subject = 5): int
     {
-        $user = $this->createMock(BackendUser::class);
-        $token = $this->createMock(TokenInterface::class);
+        $user = $this->createStub(BackendUser::class);
+        $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
 
-        $decisions = $this->createMock(AccessDecisionManagerInterface::class);
+        $decisions = $this->createStub(AccessDecisionManagerInterface::class);
         $decisions->method('decide')->willReturnCallback(static function (TokenInterface $t, array $attributes, mixed $object = null) use ($module, $edit): bool {
             return match ($attributes[0]) {
                 ContaoCorePermissions::USER_CAN_ACCESS_MODULE => 'h5p' === $object && $module,
