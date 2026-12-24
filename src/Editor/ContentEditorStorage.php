@@ -125,22 +125,39 @@ final class ContentEditorStorage implements EditorStorageInterface
             $current = $latest[$name] ?? null;
 
             if (null === $current || [(int) $row['majorVersion'], (int) $row['minorVersion'], (int) $row['patchVersion']] > [$current['majorVersion'], $current['minorVersion'], $current['patchVersion']]) {
-                $latest[$name] = [
-                    'machineName' => $name,
-                    'majorVersion' => (int) $row['majorVersion'],
-                    'minorVersion' => (int) $row['minorVersion'],
-                    'patchVersion' => (int) $row['patchVersion'],
-                    'title' => ContentTitle::decode((string) $row['title']),
-                    'restricted' => (bool) $row['restricted'],
-                    'metadataSettings' => null === $row['metadataSettings'] ? null : (string) $row['metadataSettings'],
-                    'tutorialUrl' => (string) ($row['tutorialUrl'] ?? ''),
-                ];
+                $latest[$name] = self::describeLibrary($row);
             }
         }
 
         ksort($latest);
 
         return array_values($latest);
+    }
+
+    public function loadLibrary(string $machineName, int $majorVersion, int $minorVersion): array|null
+    {
+        $row = $this->repository->findLibrary($machineName, $majorVersion, $minorVersion);
+
+        return null === $row ? null : self::describeLibrary($row);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @return array{machineName: string, majorVersion: int, minorVersion: int, patchVersion: int, title: string, restricted: bool, metadataSettings: string|null, tutorialUrl: string}
+     */
+    private static function describeLibrary(array $row): array
+    {
+        return [
+            'machineName' => (string) $row['machineName'],
+            'majorVersion' => (int) $row['majorVersion'],
+            'minorVersion' => (int) $row['minorVersion'],
+            'patchVersion' => (int) $row['patchVersion'],
+            'title' => ContentTitle::decode((string) $row['title']),
+            'restricted' => (bool) $row['restricted'],
+            'metadataSettings' => null === $row['metadataSettings'] ? null : (string) $row['metadataSettings'],
+            'tutorialUrl' => (string) ($row['tutorialUrl'] ?? ''),
+        ];
     }
 
     public function loadLanguage(string $machineName, int $majorVersion, int $minorVersion, string $language): string|null

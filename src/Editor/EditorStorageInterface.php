@@ -41,6 +41,13 @@ interface EditorStorageInterface
     public function loadLibraries(): array;
 
     /**
+     * Eine installierte Bibliothek, auch nicht ausführbare (Unterinhalte wie H5P.Image).
+     *
+     * @return array{machineName: string, majorVersion: int, minorVersion: int, patchVersion: int, title: string, restricted: bool, metadataSettings: string|null, tutorialUrl: string}|null
+     */
+    public function loadLibrary(string $machineName, int $majorVersion, int $minorVersion): array|null;
+
+    /**
      * Übersetzung einer Bibliothek (language/{code}.json) oder null.
      */
     public function loadLanguage(string $machineName, int $majorVersion, int $minorVersion, string $language): string|null;

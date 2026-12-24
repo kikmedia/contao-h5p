@@ -186,6 +186,15 @@ final class ContentEditorStorageTest extends TestCase
         $this->assertSame(8, $libraries[0]['minorVersion']);
     }
 
+    public function testLoadsSingleLibraryEvenIfNotRunnable(): void
+    {
+        $storage = $this->storage();
+
+        $this->assertSame('H5P.JoubelUI', $storage->loadLibrary('H5P.JoubelUI', 1, 3)['machineName'] ?? null);
+        $this->assertSame(7, $storage->loadLibrary('H5P.TrueFalse', 1, 7)['minorVersion'] ?? null);
+        $this->assertNull($storage->loadLibrary('H5P.JoubelUI', 1, 4));
+    }
+
     public function testLoadsLanguages(): void
     {
         $storage = $this->storage();
