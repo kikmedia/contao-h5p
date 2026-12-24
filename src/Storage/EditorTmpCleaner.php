@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\ContaoH5pBundle\Storage;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Filesystem\Path;
 
 /**
  * Löscht Editor-Uploads, die nie gespeichert wurden. Gespeicherte Inhalte haben eigene Kopien in content/<id>.
@@ -12,9 +13,15 @@ use Psr\Log\LoggerInterface;
 final class EditorTmpCleaner
 {
     /**
-     * Länger als jede Editor-Sitzung und als die Upload-Grenze je Übung (24 h im Cache).
+     * So lange wie die Upload-Grenze je Übung im Cache liegt. Wer einen Editor länger offen lässt,
+     * verliert beim Speichern ältere, noch nicht gespeicherte Uploads.
      */
     public const MAX_AGE = 86400;
+
+    /**
+     * Höchstens so viele Einträge je Lauf; der Rest folgt beim nächsten Lauf.
+     */
+    public const MAX_ENTRIES = 5000;
 
     public function __construct(
         private readonly StoragePaths $paths,
@@ -29,18 +36,32 @@ final class EditorTmpCleaner
     {
         $base = $this->paths->editorTmp();
 
-        if (!is_dir($base) || is_link($base)) {
+        if (is_link($base)) {
+            $this->logger->warning('H5P: Der Editor-Ordner ist ein symbolischer Link und wird nicht aufgeräumt.');
+
             return 0;
         }
 
+        if (!is_dir($base)) {
+            return 0;
+        }
+
+        $realBase = realpath($base);
+
         $cutoff = ($now ?? time()) - self::MAX_AGE;
         $removed = 0;
+        $failed = 0;
+        $seen = 0;
         $entries = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::CHILD_FIRST,
         );
 
         foreach ($entries as $entry) {
+            if (++$seen > self::MAX_ENTRIES) {
+                break;
+            }
+
             if (!$entry instanceof \SplFileInfo || $entry->isLink()) {
                 continue;
             }
@@ -53,15 +74,26 @@ final class EditorTmpCleaner
 
             try {
                 $path = $this->paths->assertInside($base, $entry->getPathname());
+                $parent = realpath(\dirname($path));
+
+                // Kein ausgetauschter Zwischenordner, der nach außen zeigt.
+                if (false === $realBase || false === $parent || !Path::isBasePath($realBase, $parent)) {
+                    ++$failed;
+                    continue;
+                }
 
                 if ($entry->isDir()) {
                     @rmdir($path);
-                } elseif ($entry->isFile() && @unlink($path)) {
-                    ++$removed;
+                } elseif ($entry->isFile()) {
+                    @unlink($path) ? ++$removed : ++$failed;
                 }
-            } catch (\Throwable $e) {
-                $this->logger->warning('H5P: Temporäre Editor-Datei konnte nicht gelöscht werden', ['exception' => $e]);
+            } catch (UnsafePathException) {
+                ++$failed;
             }
+        }
+
+        if ($failed > 0) {
+            $this->logger->warning(\sprintf('H5P: %d temporäre Editor-Dateien konnten nicht gelöscht werden.', $failed));
         }
 
         return $removed;

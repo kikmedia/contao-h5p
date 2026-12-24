@@ -86,6 +86,19 @@ final class EditorTmpCleanerTest extends TestCase
         $this->assertTrue(is_link($this->root.'/editor/ordner'));
     }
 
+    public function testIgnoresEditorFolderThatIsASymlink(): void
+    {
+        $target = $this->outside.'/images/image-alt.png';
+        mkdir(\dirname($target), 0o750, true);
+        file_put_contents($target, 'x');
+        touch($target, self::NOW - 100 * 3600);
+        mkdir($this->root, 0o750, true);
+        symlink($this->outside, $this->root.'/editor');
+
+        $this->assertSame(0, $this->cleaner()->purge(self::NOW));
+        $this->assertFileExists($target);
+    }
+
     public function testDoesNothingWithoutEditorFolder(): void
     {
         $this->assertSame(0, $this->cleaner()->purge(self::NOW));
