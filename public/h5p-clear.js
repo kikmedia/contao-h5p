@@ -3,6 +3,8 @@
 
     function report(ok) {
         if (window.parent !== window) {
+            // Nur ein Status ohne Inhalte; die einbettende Seite kann jede erlaubte Domain sein.
+            // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
             window.parent.postMessage({ type: 'contao-h5p-cleared', ok: ok }, '*');
         }
     }

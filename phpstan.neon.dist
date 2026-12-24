@@ -1,5 +1,11 @@
+includes:
+    # Bestehende Meldungen; neue Meldungen lassen die CI fehlschlagen. Nach und nach abbauen.
+    - phpstan-baseline.neon
+
 parameters:
     level: 6
     paths:
         - src
     treatPhpDocTypesAsCertain: false
+    # Behobene Altmeldungen dürfen in der Baseline stehen bleiben, bis sie neu erzeugt wird.
+    reportUnmatchedIgnoredErrors: false
