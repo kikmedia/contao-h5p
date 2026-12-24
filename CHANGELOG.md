@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0 (2026-12-24)
+
+
+### Behoben
+
+* Player-Einbettung meldet Bereitschaft und lädt bei abgelaufener Signatur die Seite neu ([#5](https://github.com/kikmedia/contao-h5p/issues/5)) ([ac24d00](https://github.com/kikmedia/contao-h5p/commit/ac24d007f7de169fc64f9eeb1d853e4a0392cf45))
+
+
+### Sonstiges
+
+* erste Version 0.1.0 ([#7](https://github.com/kikmedia/contao-h5p/issues/7)) ([c36b8a5](https://github.com/kikmedia/contao-h5p/commit/c36b8a5abc9d302a5c58b30cf9e0ea7c30030155))
+
+## Changelog
+
 ## Unveröffentlicht
 
 Erste Fassung für Contao 5.7 LTS und 6.x:
