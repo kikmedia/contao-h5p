@@ -9,6 +9,7 @@ use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController
 use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
 use Contao\CoreBundle\Twig\FragmentTemplate;
 use Kikmedia\ContaoH5pBundle\Event\OfflineStorageEvent;
+use Kikmedia\ContaoH5pBundle\H5p\ContentTitle;
 use Kikmedia\ContaoH5pBundle\H5p\H5pUrls;
 use Kikmedia\ContaoH5pBundle\Repository\H5pRepository;
 use Kikmedia\ContaoH5pBundle\Security\EmbedUrlSigner;
@@ -60,7 +61,7 @@ final class H5pController extends AbstractContentElementController
 
         $template->set('embed_url', $this->signer->embedUrl((int) $model->id, $restricted, $offline));
 
-        $template->set('h5p_title', (string) $content['title']);
+        $template->set('h5p_title', ContentTitle::decode((string) $content['title']));
         $template->set('player_origin', $this->urls->playerOrigin());
         $template->set('sandbox', self::SANDBOX);
 
