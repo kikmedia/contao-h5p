@@ -23,6 +23,7 @@ services:
             - '../src/Event/'
             - '../src/H5p/ContentValidator.php'
             - '../src/H5p/ContentTitle.php'
+            - '../src/H5p/BackendTitle.php'
             - '../src/H5p/MetadataSanitizer.php'
             - '../src/H5p/ContaoFileStorage.php'
             - '../src/H5p/EmbedHostMissingException.php'
