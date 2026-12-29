@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/kikmedia/contao-h5p/compare/v0.1.0...v0.1.1) (2026-12-29)
+
+
+### Behoben
+
+* Titel im Backend unter Contao 6 nur einmal kodieren ([#9](https://github.com/kikmedia/contao-h5p/issues/9)) ([be08d3d](https://github.com/kikmedia/contao-h5p/commit/be08d3daaa44090bd80dfc8ae51bf57a3e19ab2f))
+
 ## 0.1.0 (2026-12-24)
 
 
